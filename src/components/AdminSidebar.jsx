@@ -201,6 +201,8 @@ import {
   Menu,
   X,
   Trophy,
+  MessageSquare,
+  BarChart3,
 } from 'lucide-react';
 
 const AdminSidebar = () => {
@@ -241,6 +243,8 @@ const AdminSidebar = () => {
     { path: '/events', icon: Calendar, name: 'Events', color: 'from-green-500 to-green-600' },
     { path: '/teams', icon: Users, name: 'Teams', color: 'from-purple-500 to-purple-600' },
     { path: '/scores', icon: Target, name: 'Scores', color: 'from-red-500 to-red-600' },
+    { path: '/feedback-manager', icon: MessageSquare, name: 'Feedback Setup', color: 'from-amber-500 to-amber-600' },
+    { path: '/feedback-analytics', icon: BarChart3, name: 'Feedback Insights', color: 'from-cyan-500 to-blue-600' },
   ];
 
   return (

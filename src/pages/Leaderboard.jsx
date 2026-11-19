@@ -1,236 +1,31 @@
-
-
-
-
-
-
-
-
-
-
-
-// // src/pages/Leaderboard.jsx
-// import React, { useEffect, useState } from 'react';
-// import { Link } from 'react-router-dom';
-// import { getAllEvents, getLeaderboardData } from '../firebase/realtime.service';
-// import { Trophy, Medal, Search, Users, Star, TrendingUp, Calendar, MapPin } from 'lucide-react';
-
-// const Leaderboard = () => {
-//   const [events, setEvents] = useState([]);
-//   const [selectedEvent, setSelectedEvent] = useState('');
-//   const [leaderboard, setLeaderboard] = useState([]);
-//   const [searchTerm, setSearchTerm] = useState('');
-
-//   useEffect(() => {
-//     fetchEvents();
-//   }, []);
-
-//   useEffect(() => {
-//     if (selectedEvent) {
-//       const unsubscribe = getLeaderboardData(selectedEvent, (data) => {
-//         setLeaderboard(data);
-//       });
-//       return () => unsubscribe();
-//     }
-//   }, [selectedEvent]);
-
-//   const fetchEvents = async () => {
-//     const result = await getAllEvents();
-//     if (result.success) {
-//       setEvents(result.events);
-//       if (result.events.length > 0) {
-//         setSelectedEvent(result.events[0].id);
-//       }
-//     }
-//   };
-
-//   const filteredLeaderboard = leaderboard.filter(team =>
-//     team.teamName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-//     team.teamLeader?.toLowerCase().includes(searchTerm.toLowerCase())
-//   );
-
-//   const getMedalColor = (rank) => {
-//     if (rank === 1) return 'from-yellow-400 to-yellow-600';
-//     if (rank === 2) return 'from-gray-400 to-gray-600';
-//     if (rank === 3) return 'from-orange-400 to-orange-600';
-//     return 'from-blue-500 to-purple-500';
-//   };
-
-//   const getMedalIcon = (rank) => {
-//     if (rank === 1) return <Medal className="text-yellow-500" size={24} />;
-//     if (rank === 2) return <Medal className="text-gray-400" size={24} />;
-//     if (rank === 3) return <Medal className="text-orange-500" size={24} />;
-//     return null;
-//   };
-
-//   const selectedEventData = events.find(e => e.id === selectedEvent);
-
-//   return (
-//     <div className="min-h-screen bg-gradient-to-br from-gray-50 to-gray-100">
-//       {/* Hero Section */}
-//       <div className="bg-gradient-to-r from-blue-600 via-purple-600 to-pink-600 text-white py-16">
-//         <div className="container mx-auto px-6 text-center">
-//           <div className="inline-block p-4 bg-white/20 rounded-2xl mb-4">
-//             <Trophy size={48} />
-//           </div>
-//           <h1 className="text-5xl md:text-6xl font-bold mb-4">Fest Leaderboard</h1>
-//           <p className="text-xl opacity-90">Real-time rankings updated live</p>
-//         </div>
-//       </div>
-
-//       <div className="container mx-auto px-6 py-8">
-//         {/* Event Selector */}
-//         <div className="bg-white rounded-2xl shadow-lg p-6 mb-6 max-w-2xl mx-auto">
-//           <div className="flex items-center gap-3 mb-3">
-//             <Calendar size={24} className="text-blue-600" />
-//             <label className="text-gray-700 font-semibold text-lg">Select Event</label>
-//           </div>
-//           <select
-//             value={selectedEvent}
-//             onChange={(e) => setSelectedEvent(e.target.value)}
-//             className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500 transition"
-//           >
-//             {events.map((event) => (
-//               <option key={event.id} value={event.id}>
-//                 {event.title} - {event.date}
-//               </option>
-//             ))}
-//           </select>
-//           {selectedEventData && (
-//             <div className="mt-3 flex gap-4 text-sm text-gray-500">
-//               <span className="flex items-center gap-1"><MapPin size={14} /> {selectedEventData.venue}</span>
-//               <span className="flex items-center gap-1"><TrendingUp size={14} /> Prize: {selectedEventData.prizePool || 'TBA'}</span>
-//             </div>
-//           )}
-//         </div>
-
-//         {/* Search Bar */}
-//         <div className="max-w-2xl mx-auto mb-6">
-//           <div className="relative">
-//             <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
-//             <input
-//               type="text"
-//               placeholder="Search team by name or leader..."
-//               value={searchTerm}
-//               onChange={(e) => setSearchTerm(e.target.value)}
-//               className="w-full border-2 border-gray-200 rounded-xl pl-12 pr-4 py-3 focus:outline-none focus:border-blue-500 transition"
-//             />
-//           </div>
-//         </div>
-
-//         {/* Leaderboard */}
-//         <div className="max-w-4xl mx-auto">
-//           {filteredLeaderboard.length === 0 ? (
-//             <div className="text-center py-16 bg-white rounded-2xl shadow-lg">
-//               <Trophy size={64} className="text-gray-300 mx-auto mb-4" />
-//               <p className="text-gray-500 text-lg">
-//                 {searchTerm ? 'No teams match your search' : 'No teams registered yet'}
-//               </p>
-//             </div>
-//           ) : (
-//             <div className="space-y-4">
-//               {filteredLeaderboard.map((team) => (
-//                 <Link
-//                   key={team.id}
-//                   to={`/team/${selectedEvent}/${team.id}`}
-//                   className="block bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:scale-102"
-//                 >
-//                   <div className={`bg-gradient-to-r ${getMedalColor(team.rank)} p-1`}>
-//                     <div className="bg-white p-6 rounded-xl m-0.5">
-//                       <div className="flex items-center justify-between flex-wrap gap-4">
-//                         <div className="flex items-center gap-4">
-//                           <div className="w-16 text-center">
-//                             {team.rank <= 3 ? (
-//                               <div className="text-4xl">
-//                                 {team.rank === 1 ? '🥇' : team.rank === 2 ? '🥈' : '🥉'}
-//                               </div>
-//                             ) : (
-//                               <div className="text-2xl font-bold text-gray-500">#{team.rank}</div>
-//                             )}
-//                           </div>
-//                           <div>
-//                             <h2 className="text-2xl font-bold text-gray-800">{team.teamName}</h2>
-//                             <div className="flex items-center gap-3 mt-1">
-//                               <span className="flex items-center gap-1 text-gray-600 text-sm">
-//                                 <Users size={14} /> Leader: {team.teamLeader}
-//                               </span>
-//                               <span className="flex items-center gap-1 text-gray-500 text-sm">
-//                                 <Star size={14} /> {team.members?.length || 0} members
-//                               </span>
-//                             </div>
-//                           </div>
-//                         </div>
-//                         <div className="text-right">
-//                           <div className="text-4xl font-bold bg-gradient-to-r from-blue-600 to-purple-600 bg-clip-text text-transparent">
-//                             {team.score}
-//                           </div>
-//                           <p className="text-gray-500 text-sm">points</p>
-//                         </div>
-//                       </div>
-//                     </div>
-//                   </div>
-//                 </Link>
-//               ))}
-//             </div>
-//           )}
-//         </div>
-
-//         {/* Footer Stats */}
-//         {filteredLeaderboard.length > 0 && (
-//           <div className="text-center mt-8 text-gray-500 text-sm">
-//             Total Teams: {filteredLeaderboard.length}
-//           </div>
-//         )}
-
-//         {/* Admin Link */}
-//         <div className="text-center mt-12">
-//           <Link to="/admin-login" className="text-gray-400 text-sm hover:text-gray-600 transition">
-//             Admin Access
-//           </Link>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default Leaderboard;
-
-
-
-
-
-
-
-
-
 // src/pages/Leaderboard.jsx
 import React, { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import PublicNavigation from '../components/PublicNavigation';
+import AdminLayout from '../components/AdminLayout';
 import { getAllEvents, getLeaderboardData } from '../firebase/realtime.service';
+import { LeaderboardSkeleton } from '../components/Skeletons';
 import { 
   Trophy, 
-  Medal, 
   Search, 
   Users, 
-  Star, 
-  TrendingUp, 
   Calendar, 
   MapPin, 
-  ChevronDown, 
-  ChevronUp,
-  Sparkles,
-  Crown,
-  User,
-  Mail,
-  Phone,
-  Gift,
+  Crown, 
+  User, 
+  Gift, 
   Target,
-  Award
+  Medal,
+  ChevronDown,
+  ChevronUp,
+  MessageSquare
 } from 'lucide-react';
 
-const Leaderboard = () => {
+const Leaderboard = ({ inPortal = false }) => {
   const [events, setEvents] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState('');
   const [leaderboard, setLeaderboard] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [searchTerm, setSearchTerm] = useState('');
   const [expandedTeam, setExpandedTeam] = useState(null);
 
@@ -240,20 +35,26 @@ const Leaderboard = () => {
 
   useEffect(() => {
     if (selectedEvent) {
+      setLoading(true);
       const unsubscribe = getLeaderboardData(selectedEvent, (data) => {
         setLeaderboard(data);
+        setLoading(false);
       });
-      return () => unsubscribe();
+      return () => {
+        if (typeof unsubscribe === 'function') {
+          unsubscribe();
+        }
+      };
     }
   }, [selectedEvent]);
 
   const fetchEvents = async () => {
     const result = await getAllEvents();
-    if (result.success) {
+    if (result.success && result.events.length > 0) {
       setEvents(result.events);
-      if (result.events.length > 0) {
-        setSelectedEvent(result.events[0].id);
-      }
+      setSelectedEvent(result.events[0].id);
+    } else {
+      setLoading(false);
     }
   };
 
@@ -266,326 +67,316 @@ const Leaderboard = () => {
     team.teamLeader?.toLowerCase().includes(searchTerm.toLowerCase())
   );
 
-  const getMedalColor = (rank) => {
-    if (rank === 1) return 'from-yellow-400 via-yellow-500 to-yellow-600';
-    if (rank === 2) return 'from-gray-400 via-gray-500 to-gray-600';
-    if (rank === 3) return 'from-orange-400 via-orange-500 to-orange-600';
-    return 'from-blue-500 via-purple-500 to-pink-500';
-  };
-
-  const getRankBadge = (rank) => {
-    if (rank === 1) return { icon: <Crown size={24} className="text-yellow-500" />, text: 'Champion' };
-    if (rank === 2) return { icon: <Medal size={24} className="text-gray-400" />, text: 'Runner Up' };
-    if (rank === 3) return { icon: <Medal size={24} className="text-orange-500" />, text: 'Second Runner Up' };
-    return { icon: <Award size={20} className="text-purple-400" />, text: `Rank #${rank}` };
-  };
-
   const selectedEventData = events.find(e => e.id === selectedEvent);
 
-  return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-900 via-purple-900 to-pink-900 relative overflow-hidden">
-      {/* Animated Background Sparkles */}
-      <div className="absolute inset-0 overflow-hidden">
-        <div className="absolute top-20 left-10 animate-ping-slow">
-          <Sparkles className="text-yellow-400/30" size={40} />
-        </div>
-        <div className="absolute top-40 right-20 animate-bounce-slow">
-          <Sparkles className="text-pink-400/30" size={30} />
-        </div>
-        <div className="absolute bottom-20 left-1/4 animate-pulse-slow">
-          <Sparkles className="text-blue-400/20" size={50} />
-        </div>
-        <div className="absolute top-1/2 right-10 animate-spin-slow">
-          <Sparkles className="text-purple-400/25" size={35} />
-        </div>
-        <div className="absolute bottom-40 right-1/3 animate-float">
-          <Sparkles className="text-yellow-400/20" size={45} />
-        </div>
-      </div>
+  const eventRounds = selectedEventData?.rounds && selectedEventData.rounds.length > 0
+    ? selectedEventData.rounds
+    : (selectedEventData?.roundCount ? Array.from({ length: Number(selectedEventData.roundCount) }, (_, i) => `Round ${i + 1}`) : ['Round 1']);
 
-      {/* Hero Section with Animation */}
-      <div className="relative bg-gradient-to-r from-blue-600/20 via-purple-600/20 to-pink-600/20 backdrop-blur-xl border-b border-white/20">
-        <div className="container mx-auto px-6 py-12 text-center">
-          <div className="animate-float">
-            <div className="inline-block p-4 bg-gradient-to-r from-yellow-400 to-orange-500 rounded-3xl mb-4 shadow-xl animate-pulse-glow">
-              <Trophy size={56} className="text-white" />
-            </div>
-          </div>
-          <h1 className="text-6xl md:text-7xl font-bold text-white mb-4 animate-slide-down">
-            Fest Leaderboard
-          </h1>
-          <p className="text-xl text-white/80 animate-slide-up">
-            Real-time rankings updated live
-          </p>
-        </div>
-      </div>
-
-      <div className="relative container mx-auto px-6 py-8">
-        {/* Event Selector - Glassmorphism */}
-        <div className="backdrop-blur-xl bg-white/10 rounded-2xl shadow-2xl p-6 mb-6 max-w-2xl mx-auto border border-white/20 animate-fade-in">
-          <div className="flex items-center gap-3 mb-3">
-            <Calendar size={24} className="text-yellow-400" />
-            <label className="text-white font-semibold text-lg">Select Event</label>
-          </div>
-          <select
-            value={selectedEvent}
-            onChange={(e) => setSelectedEvent(e.target.value)}
-            className="w-full bg-white/20 border border-white/30 rounded-xl px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-yellow-400 transition backdrop-blur-sm"
-          >
-            {events.map((event) => (
-              <option key={event.id} value={event.id} className="bg-purple-900">
-                {event.title} - {event.date}
-              </option>
-            ))}
-          </select>
-          {selectedEventData && (
-            <div className="mt-3 flex flex-wrap gap-4 text-sm text-white/70">
-              <span className="flex items-center gap-1"><MapPin size={14} /> {selectedEventData.venue}</span>
-              <span className="flex items-center gap-1"><Gift size={14} /> Prize: {selectedEventData.prizePool || 'TBA'}</span>
-              <span className="flex items-center gap-1"><Users size={14} /> {leaderboard.length} Teams</span>
-            </div>
-          )}
-        </div>
-
-        {/* Search Bar - Glassmorphism */}
-        <div className="max-w-2xl mx-auto mb-8 animate-fade-in-up">
-          <div className="relative">
-            <Search className="absolute left-4 top-1/2 transform -translate-y-1/2 text-white/50" size={20} />
-            <input
-              type="text"
-              placeholder="🔍 Search team by name or leader..."
-              value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
-              className="w-full bg-white/10 backdrop-blur-xl border border-white/20 rounded-xl pl-12 pr-4 py-3 text-white placeholder-white/50 focus:outline-none focus:ring-2 focus:ring-yellow-400 transition"
+  const renderLeaderboardContent = () => (
+    <div className={inPortal ? "max-w-5xl mx-auto" : "relative lg:ml-64 transition-all duration-300 container mx-auto px-4 md:px-6 pt-6 max-w-5xl"}>
+      {/* Top Navigation Row: Brand & Feedback Action */}
+      {!inPortal ? (
+        <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center">
+            <img
+              src="/MyEventsLogo.png"
+              alt="MyEvents"
+              className="h-8 sm:h-9 w-auto object-contain drop-shadow-xs"
             />
           </div>
+          <Link
+            to={selectedEvent ? `/feedback?event=${selectedEvent}` : '/feedback'}
+            className="inline-flex items-center gap-2 px-4 py-2 rounded-2xl bg-white/80 hover:bg-white text-blue-700 font-bold text-xs shadow-md shadow-blue-500/10 border border-white hover:scale-105 transition-all backdrop-blur-md"
+          >
+            <MessageSquare size={14} className="text-blue-600" />
+            <span>Give Event Feedback</span>
+          </Link>
+        </div>
+      ) : (
+        <div className="flex items-center justify-between mb-4">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-blue-50 border border-blue-200 text-blue-800 text-xs font-bold shadow-2xs">
+            <Trophy size={14} className="text-blue-600" />
+            <span>Coordinator View • Public Leaderboard</span>
+          </div>
+          <Link
+            to={selectedEvent ? `/feedback?event=${selectedEvent}` : '/feedback'}
+            target="_blank"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-white hover:bg-blue-50 text-blue-700 font-bold text-xs shadow-2xs border border-blue-200 transition"
+          >
+            <MessageSquare size={13} className="text-blue-600" />
+            <span>Student Feedback Portal ↗</span>
+          </Link>
+        </div>
+      )}
+
+        {/* TOP EMBLEM HEADER WITH MEDALS ON BOTH SIDES */}
+        <div className="text-center mb-8">
+          <div className="flex items-center justify-center gap-3 md:gap-5 mb-2">
+            {/* Left Gold Medal Badge */}
+            <div className="w-12 h-12 md:w-16 md:h-16 flex items-center justify-center rounded-2xl bg-white/80 backdrop-blur-xl shadow-[0_8px_20px_rgba(37,99,235,0.15)] border border-white/90 text-amber-500 animate-bounce-gentle shrink-0">
+              <Medal size={34} className="text-amber-500 drop-shadow-sm" />
+            </div>
+
+            {/* LEADERBOARD Title */}
+            <h1 className="text-3xl sm:text-5xl md:text-6xl font-black tracking-[0.16em] uppercase bg-gradient-to-r from-blue-950 via-blue-800 to-indigo-900 bg-clip-text text-transparent font-sans drop-shadow-xs">
+              LEADERBOARD
+            </h1>
+
+            {/* Right Gold Medal Badge */}
+            <div className="w-12 h-12 md:w-16 md:h-16 flex items-center justify-center rounded-2xl bg-white/80 backdrop-blur-xl shadow-[0_8px_20px_rgba(37,99,235,0.15)] border border-white/90 text-amber-500 animate-bounce-gentle shrink-0">
+              <Medal size={34} className="text-amber-500 drop-shadow-sm" />
+            </div>
+          </div>
+          <p className="text-blue-900/70 text-sm md:text-base font-bold tracking-wider uppercase">
+            {selectedEventData?.title ? `${selectedEventData.title} • Live Standings` : 'Real-time Event Standings'}
+          </p>
         </div>
 
-        {/* Leaderboard Cards */}
-        <div className="max-w-4xl mx-auto">
-          {filteredLeaderboard.length === 0 ? (
-            <div className="text-center py-16 backdrop-blur-xl bg-white/10 rounded-2xl border border-white/20 animate-fade-in">
-              <Trophy size={64} className="text-white/30 mx-auto mb-4" />
-              <p className="text-white/60 text-lg">
-                {searchTerm ? 'No teams match your search' : 'No teams registered yet'}
-              </p>
+        {/* Controls: Event Selector & Search Bar in Frosted Glass Card */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8 bg-white/65 backdrop-blur-xl p-5 md:p-6 rounded-3xl border border-white/90 shadow-[0_12px_36px_rgba(37,99,235,0.08)]">
+          {/* Event Selector */}
+          <div>
+            <label className="block text-xs font-bold text-blue-950 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+              <Calendar size={14} className="text-blue-600" /> Select Event
+            </label>
+            <select
+              value={selectedEvent}
+              onChange={(e) => setSelectedEvent(e.target.value)}
+              className="w-full bg-white/80 backdrop-blur-md border border-blue-200/80 text-slate-800 font-semibold rounded-xl px-4 py-2.5 focus:outline-none focus:border-blue-500 focus:bg-white transition shadow-inner"
+            >
+              {events.map((event) => (
+                <option key={event.id} value={event.id} className="bg-white text-slate-800">
+                  {event.title} {event.date ? `(${event.date})` : ''}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          {/* Search Bar */}
+          <div>
+            <label className="block text-xs font-bold text-blue-950 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+              <Search size={14} className="text-blue-600" /> Search Team / Leader
+            </label>
+            <div className="relative">
+              <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 text-blue-500/70" size={16} />
+              <input
+                type="text"
+                placeholder="Search by team name or leader..."
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-full bg-white/80 backdrop-blur-md border border-blue-200/80 text-slate-800 placeholder-slate-400 rounded-xl pl-10 pr-4 py-2.5 text-sm font-medium focus:outline-none focus:border-blue-500 focus:bg-white transition shadow-inner"
+              />
             </div>
-          ) : (
-            <div className="space-y-4 animate-stagger">
-              {filteredLeaderboard.map((team, index) => {
-                const rankInfo = getRankBadge(team.rank);
-                const isExpanded = expandedTeam === team.id;
-                
-                return (
-                  <div
-                    key={team.id}
-                    className="animate-slide-in"
-                    style={{ animationDelay: `${index * 0.05}s` }}
-                  >
-                    <div className="backdrop-blur-xl bg-white/10 rounded-2xl shadow-2xl overflow-hidden border border-white/20 hover:border-white/40 transition-all duration-300">
-                      {/* Main Card Content - Clickable to Expand */}
-                      <div 
-                        className="p-6 cursor-pointer transition-all duration-300 hover:bg-white/5"
-                        onClick={() => toggleExpand(team.id)}
+          </div>
+        </div>
+
+        {/* LEADERBOARD TABLE: Horizontal Strips in White & Blue Glassmorphism */}
+        {loading ? (
+          <LeaderboardSkeleton />
+        ) : filteredLeaderboard.length === 0 ? (
+          <div className="text-center py-20 bg-white/60 backdrop-blur-xl rounded-3xl border border-white/80 shadow-[0_12px_36px_rgba(37,99,235,0.08)]">
+            <Trophy size={56} className="text-blue-300 mx-auto mb-3" />
+            <p className="text-slate-700 text-lg font-bold">
+              {searchTerm ? 'No teams match your search' : 'No teams registered yet'}
+            </p>
+            <p className="text-slate-400 text-sm mt-1">
+              {searchTerm ? 'Try searching another name' : 'Scores and team standings will appear here once published'}
+            </p>
+          </div>
+        ) : (
+          <div className="overflow-x-auto pb-4">
+            <div className="min-w-[700px]">
+              {/* TABLE COLUMN HEADERS (White & Blue Glassmorphism) */}
+              <div
+                className="grid items-center px-6 py-3 mb-2 text-xs font-black uppercase tracking-widest text-blue-950/80 bg-blue-600/10 backdrop-blur-md rounded-2xl border border-blue-200/50"
+                style={{
+                  gridTemplateColumns: `80px 1.8fr repeat(${eventRounds.length}, 1fr) 1.2fr`
+                }}
+              >
+                <div className="text-left font-mono">RANKING</div>
+                <div className="text-left pl-2">TEAM</div>
+                {eventRounds.map((roundName, rIdx) => (
+                  <div key={rIdx} className="text-center truncate px-1" title={roundName}>
+                    {roundName.toUpperCase()}
+                  </div>
+                ))}
+                <div className="text-right pr-2 text-blue-700 font-extrabold">TOTAL POINTS</div>
+              </div>
+
+              {/* HORIZONTAL GLASS STRIPS */}
+              <div className="space-y-3">
+                {filteredLeaderboard.map((team) => {
+                  const formattedRank = String(team.rank).padStart(2, '0');
+                  const isFirst = team.rank === 1;
+                  const isSecond = team.rank === 2;
+                  const isThird = team.rank === 3;
+                  const isExpanded = expandedTeam === team.id;
+
+                  // Strip background colors in White & Blue Glassmorphism
+                  const stripBg = isFirst
+                    ? 'bg-gradient-to-r from-amber-50/80 via-white/90 to-blue-50/80 border-amber-300 shadow-[0_8px_24px_rgba(245,158,11,0.18)]'
+                    : isSecond
+                    ? 'bg-gradient-to-r from-slate-50/80 via-white/90 to-blue-50/80 border-slate-300 shadow-[0_8px_24px_rgba(37,99,235,0.08)]'
+                    : isThird
+                    ? 'bg-gradient-to-r from-orange-50/70 via-white/90 to-blue-50/80 border-amber-400/50 shadow-[0_8px_24px_rgba(37,99,235,0.08)]'
+                    : 'bg-white/80 backdrop-blur-xl border-white/90 shadow-[0_8px_24px_rgba(37,99,235,0.06)]';
+
+                  const rankColor = isFirst
+                    ? 'text-amber-500 font-black'
+                    : isSecond
+                    ? 'text-slate-600 font-black'
+                    : isThird
+                    ? 'text-amber-700 font-black'
+                    : 'text-blue-700 font-black';
+
+                  return (
+                    <div
+                      key={team.id}
+                      className="group transition-all duration-200 hover:-translate-y-0.5"
+                    >
+                      {/* Main Horizontal Strip */}
+                      <div
+                        onClick={() => team.members && team.members.length > 0 && toggleExpand(team.id)}
+                        className={`grid items-center px-6 py-4 rounded-2xl border backdrop-blur-xl cursor-pointer transition-all ${stripBg} hover:shadow-[0_12px_32px_rgba(37,99,235,0.14)] hover:bg-white/95`}
+                        style={{
+                          gridTemplateColumns: `80px 1.8fr repeat(${eventRounds.length}, 1fr) 1.2fr`
+                        }}
                       >
-                        <div className="flex items-center justify-between flex-wrap gap-4">
-                          {/* Rank Section */}
-                          <div className="flex items-center gap-4">
-                            <div className="w-16 text-center">
-                              {team.rank <= 3 ? (
-                                <div className="text-5xl animate-bounce-gentle">
-                                  {team.rank === 1 ? '🥇' : team.rank === 2 ? '🥈' : '🥉'}
-                                </div>
-                              ) : (
-                                <div className="text-2xl font-bold text-white/60">#{team.rank}</div>
-                              )}
-                            </div>
-                            
-                            {/* Team Info */}
-                            <div>
-                              <div className="flex items-center gap-2">
-                                <h2 className="text-2xl font-bold text-white">{team.teamName}</h2>
-                                {team.rank === 1 && <Crown size={20} className="text-yellow-400" />}
-                              </div>
-                              <div className="flex items-center gap-3 mt-1 flex-wrap">
-                                <span className="flex items-center gap-1 text-white/70 text-sm">
-                                  <User size={14} /> Leader: {team.teamLeader}
-                                </span>
-                                <span className="flex items-center gap-1 text-white/60 text-sm">
-                                  <Users size={14} /> {team.members?.length || 0} members
-                                </span>
-                              </div>
-                            </div>
+                        {/* RANKING: 01, 02, 03... */}
+                        <div className="flex items-center gap-1.5 font-mono text-2xl md:text-3xl font-black">
+                          <span className={rankColor}>{formattedRank}</span>
+                          {isFirst && <Crown size={18} className="text-amber-500 fill-amber-400 -mt-1 ml-0.5 animate-pulse" />}
+                        </div>
+
+                        {/* TEAM: Team Name & Leader */}
+                        <div className="text-left pl-2 pr-2">
+                          <div className="flex items-center gap-2">
+                            <span className="text-lg md:text-xl font-black text-slate-900 tracking-tight group-hover:text-blue-600 transition truncate">
+                              {team.teamName}
+                            </span>
                           </div>
-                          
-                          {/* Score Section */}
-                          <div className="text-right">
-                            <div className="text-5xl font-bold bg-gradient-to-r from-yellow-400 to-orange-500 bg-clip-text text-transparent">
-                              {team.score}
-                            </div>
-                            <p className="text-white/50 text-sm">points</p>
-                          </div>
-                          
-                          {/* Expand/Collapse Icon */}
-                          <div className="text-white/50">
-                            {isExpanded ? <ChevronUp size={24} /> : <ChevronDown size={24} />}
+                          <div className="flex items-center gap-2 text-xs text-slate-500 mt-0.5">
+                            <span className="font-semibold text-blue-600">👑 {team.teamLeader}</span>
+                            {team.members && team.members.length > 0 && (
+                              <>
+                                <span>•</span>
+                                <span className="hover:text-blue-700 underline decoration-dotted font-medium">
+                                  👥 {team.members.length} members
+                                </span>
+                              </>
+                            )}
                           </div>
                         </div>
+
+                        {/* DYNAMIC ROUND SCORES COLUMNS (e.g. 20, 17, 09...) */}
+                        {eventRounds.map((roundName, rIdx) => {
+                          const roundScore = team.roundScores?.[rIdx] ?? 
+                                             team.roundScores?.[String(rIdx)] ?? 
+                                             team.roundScores?.[roundName] ?? 
+                                             (rIdx === 0 && !team.roundScores ? team.score : 0);
+
+                          return (
+                            <div
+                              key={rIdx}
+                              className="text-center font-mono text-xl md:text-2xl font-black text-slate-800 px-1"
+                            >
+                              {roundScore}
+                            </div>
+                          );
+                        })}
+
+                        {/* TOTAL POINTS COLUMN (Vibrant Royal-Blue Gradient Pill) */}
+                        <div className="text-right pr-2">
+                          <span className="inline-block bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 text-white font-mono text-xl md:text-2xl font-black px-4 py-1.5 rounded-xl shadow-[0_4px_12px_rgba(37,99,235,0.25)]">
+                            {team.score}
+                          </span>
+                        </div>
                       </div>
-                      
-                      {/* Expanded Content - Team Members */}
-                      {isExpanded && (
-                        <div className="border-t border-white/20 bg-white/5 p-6 animate-expand">
-                          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                            {/* Team Leader Section */}
-                            <div className="space-y-3">
-                              <div className="flex items-center gap-2">
-                                <Crown size={20} className="text-yellow-400" />
-                                <h3 className="text-lg font-semibold text-white">Team Leader</h3>
-                              </div>
-                              <div className="backdrop-blur-sm bg-white/5 rounded-xl p-4 border border-white/10">
-                                <div className="flex items-center gap-3">
-                                  <div className="w-12 h-12 rounded-full bg-gradient-to-r from-yellow-400 to-orange-500 flex items-center justify-center">
-                                    <User size={24} className="text-white" />
-                                  </div>
-                                  <div>
-                                    <p className="text-white font-semibold">{team.teamLeader}</p>
-                                    <p className="text-white/50 text-sm">Team Captain</p>
-                                  </div>
-                                </div>
-                              </div>
-                            </div>
-                            
-                            {/* Team Members Section */}
-                            <div className="space-y-3">
-                              <div className="flex items-center gap-2">
-                                <Users size={20} className="text-blue-400" />
-                                <h3 className="text-lg font-semibold text-white">Team Members</h3>
-                              </div>
-                              <div className="backdrop-blur-sm bg-white/5 rounded-xl p-4 border border-white/10">
-                                {team.members && team.members.length > 0 ? (
-                                  <div className="space-y-2">
-                                    {team.members.map((member, idx) => (
-                                      <div key={idx} className="flex items-center gap-3 p-2 rounded-lg hover:bg-white/10 transition">
-                                        <div className="w-8 h-8 rounded-full bg-gradient-to-r from-blue-400 to-purple-500 flex items-center justify-center">
-                                          <User size={16} className="text-white" />
-                                        </div>
-                                        <span className="text-white/80">{member}</span>
-                                      </div>
-                                    ))}
-                                  </div>
-                                ) : (
-                                  <p className="text-white/50 text-center py-4">No members listed</p>
-                                )}
-                              </div>
-                            </div>
-                          </div>
-                          
-                          {/* Performance Badge */}
-                          <div className="mt-4 pt-4 border-t border-white/10">
-                            <div className="flex items-center justify-between flex-wrap gap-3">
-                              <div className="flex items-center gap-2">
-                                <Target size={16} className="text-green-400" />
-                                <span className="text-white/60 text-sm">
-                                  Performance: {team.score >= 80 ? 'Excellent' : team.score >= 60 ? 'Good' : 'Needs Improvement'}
+
+                      {/* Expandable Member Names Box if Clicked */}
+                      {isExpanded && team.members && team.members.length > 0 && (
+                        <div className="mt-1.5 mx-3 p-4 bg-white/70 backdrop-blur-xl rounded-2xl border border-blue-200/60 text-sm animate-fade-in shadow-[0_4px_16px_rgba(37,99,235,0.06)]">
+                          <p className="text-xs font-bold uppercase tracking-wider text-blue-900 mb-2 flex items-center gap-1.5">
+                            <Users size={13} className="text-blue-600" />
+                            Registered Team Members for {team.teamName}:
+                          </p>
+                          <div className="flex flex-wrap gap-2">
+                            {team.members.map((member, idx) => (
+                              <span
+                                key={idx}
+                                className="bg-white border border-blue-200/80 text-slate-800 text-xs font-semibold px-3 py-1.5 rounded-xl shadow-xs flex items-center gap-1.5"
+                              >
+                                <span className="w-4 h-4 rounded-full bg-blue-100 text-blue-700 text-[10px] flex items-center justify-center font-bold">
+                                  {member.charAt(0).toUpperCase()}
                                 </span>
-                              </div>
-                              <div className="flex items-center gap-2">
-                                <Star size={16} className="text-yellow-400" />
-                                <span className="text-white/60 text-sm">
-                                  Rank: {rankInfo.text}
-                                </span>
-                              </div>
-                            </div>
+                                {member}
+                              </span>
+                            ))}
                           </div>
                         </div>
                       )}
                     </div>
-                  </div>
-                );
-              })}
+                  );
+                })}
+              </div>
             </div>
-          )}
-        </div>
-
-        {/* Footer Stats */}
-        {filteredLeaderboard.length > 0 && (
-          <div className="text-center mt-8 text-white/50 text-sm animate-fade-in">
-            Total Teams: {filteredLeaderboard.length}
           </div>
         )}
 
-        {/* Admin Link */}
-        <div className="text-center mt-12">
-          <a href="/admin-login" className="text-white/30 text-sm hover:text-white/50 transition">
-            Admin Access
-          </a>
+        {/* Footer Statistics */}
+        <div className="text-center mt-12 pb-8 flex flex-col items-center justify-center">
+          {!loading && filteredLeaderboard.length > 0 && (
+            <span className="text-xs font-bold text-blue-900/60 uppercase tracking-wider">
+              Total Competing Teams: {filteredLeaderboard.length}
+            </span>
+          )}
         </div>
       </div>
+  );
 
-      {/* Custom CSS Animations */}
-      <style jsx>{`
-        @keyframes float {
-          0%, 100% { transform: translateY(0px); }
-          50% { transform: translateY(-20px); }
-        }
-        @keyframes pulse-glow {
-          0%, 100% { box-shadow: 0 0 0 0 rgba(255, 215, 0, 0.4); }
-          50% { box-shadow: 0 0 20px 10px rgba(255, 215, 0, 0.2); }
-        }
-        @keyframes slide-down {
-          from { opacity: 0; transform: translateY(-30px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes slide-up {
-          from { opacity: 0; transform: translateY(30px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        @keyframes fade-in {
-          from { opacity: 0; }
-          to { opacity: 1; }
-        }
-        @keyframes slide-in {
-          from { opacity: 0; transform: translateX(-30px); }
-          to { opacity: 1; transform: translateX(0); }
-        }
-        @keyframes expand {
-          from { opacity: 0; transform: scaleY(0); }
-          to { opacity: 1; transform: scaleY(1); }
-        }
+  if (inPortal) {
+    return (
+      <AdminLayout>
+        {renderLeaderboardContent()}
+        <style>{`
+          @keyframes bounce-gentle {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-4px); }
+          }
+          .animate-bounce-gentle { animation: bounce-gentle 2.5s ease-in-out infinite; }
+          .animate-fade-in { animation: fadeIn 0.2s ease-in-out; }
+          @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+          }
+        `}</style>
+      </AdminLayout>
+    );
+  }
+
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-[#ebf3fe] via-[#f7faff] to-[#dce9fd] text-slate-800 relative overflow-hidden font-sans pb-28 lg:pb-16">
+      {/* Public Navigation: Bottom Bar on Mobile & Slider Sidebar on Laptops */}
+      <PublicNavigation />
+
+      {/* Floating luminous blurred orbs for White & Blue Glassmorphism */}
+      <div className="absolute -top-20 -left-20 w-[550px] h-[550px] bg-blue-300/30 rounded-full blur-[130px] pointer-events-none" />
+      <div className="absolute top-1/3 -right-20 w-[600px] h-[600px] bg-indigo-300/25 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute -bottom-20 left-1/3 w-[550px] h-[550px] bg-sky-300/35 rounded-full blur-[130px] pointer-events-none" />
+
+      {renderLeaderboardContent()}
+
+      <style>{`
         @keyframes bounce-gentle {
           0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-5px); }
+          50% { transform: translateY(-4px); }
         }
-        
-        .animate-float { animation: float 3s ease-in-out infinite; }
-        .animate-pulse-glow { animation: pulse-glow 2s ease-in-out infinite; }
-        .animate-slide-down { animation: slide-down 0.6s ease-out; }
-        .animate-slide-up { animation: slide-up 0.6s ease-out; }
-        .animate-fade-in { animation: fade-in 0.8s ease-out; }
-        .animate-fade-in-up { animation: fade-in 0.6s ease-out, slide-up 0.6s ease-out; }
-        .animate-slide-in { animation: slide-in 0.5s ease-out forwards; opacity: 0; }
-        .animate-expand { animation: expand 0.3s ease-out; transform-origin: top; }
-        .animate-bounce-gentle { animation: bounce-gentle 2s ease-in-out infinite; }
-        .animate-ping-slow { animation: ping 3s cubic-bezier(0, 0, 0.2, 1) infinite; }
-        .animate-bounce-slow { animation: bounce 2s ease-in-out infinite; }
-        .animate-pulse-slow { animation: pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
-        .animate-spin-slow { animation: spin 8s linear infinite; }
-        
-        @keyframes ping {
-          75%, 100% { transform: scale(1.5); opacity: 0; }
-        }
-        @keyframes bounce {
-          0%, 100% { transform: translateY(0); }
-          50% { transform: translateY(-10px); }
-        }
-        @keyframes pulse {
-          0%, 100% { opacity: 0.3; }
-          50% { opacity: 0.6; }
-        }
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
+        .animate-bounce-gentle { animation: bounce-gentle 2.5s ease-in-out infinite; }
+        .animate-fade-in { animation: fadeIn 0.2s ease-in-out; }
+        @keyframes fadeIn {
+          from { opacity: 0; transform: translateY(-4px); }
+          to { opacity: 1; transform: translateY(0); }
         }
       `}</style>
     </div>

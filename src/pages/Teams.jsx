@@ -1,264 +1,32 @@
-
-
-
-
-
-
-
-
-
-// // src/pages/Teams.jsx
-// import React, { useEffect, useState } from 'react';
-// import AdminSidebar from '../components/AdminSidebar';
-// import TeamCard from '../components/TeamCard';
-// import { getAllEvents, getTeamsByEvent, addTeam, updateTeam, deleteTeam } from '../firebase/realtime.service';
-
-// const Teams = () => {
-//   const [events, setEvents] = useState([]);
-//   const [selectedEvent, setSelectedEvent] = useState('');
-//   const [teams, setTeams] = useState([]);
-//   const [showForm, setShowForm] = useState(false);
-//   const [editingTeam, setEditingTeam] = useState(null);
-//   const [formData, setFormData] = useState({
-//     teamName: '',
-//     teamLeader: '',
-//     members: ['']
-//   });
-
-//   useEffect(() => {
-//     fetchEvents();
-//   }, []);
-
-//   useEffect(() => {
-//     if (selectedEvent) {
-//       fetchTeams();
-//     }
-//   }, [selectedEvent]);
-
-//   const fetchEvents = async () => {
-//     const result = await getAllEvents();
-//     if (result.success) {
-//       setEvents(result.events);
-//       if (result.events.length > 0) {
-//         setSelectedEvent(result.events[0].id);
-//       }
-//     }
-//   };
-
-//   const fetchTeams = async () => {
-//     const result = await getTeamsByEvent(selectedEvent);
-//     if (result.success) {
-//       setTeams(result.teams);
-//     }
-//   };
-
-//   const handleSubmit = async (e) => {
-//     e.preventDefault();
-//     const teamData = {
-//       ...formData,
-//       eventId: selectedEvent,
-//       members: formData.members.filter(m => m.trim() !== '')
-//     };
-    
-//     let result;
-//     if (editingTeam) {
-//       result = await updateTeam(editingTeam.id, teamData);
-//     } else {
-//       result = await addTeam(teamData);
-//     }
-    
-//     if (result.success) {
-//       fetchTeams();
-//       setShowForm(false);
-//       setEditingTeam(null);
-//       setFormData({ teamName: '', teamLeader: '', members: [''] });
-//       alert('Team saved successfully!');
-//     }
-//   };
-
-//   const addMemberField = () => {
-//     setFormData({ ...formData, members: [...formData.members, ''] });
-//   };
-
-//   const removeMemberField = (index) => {
-//     const members = formData.members.filter((_, i) => i !== index);
-//     setFormData({ ...formData, members });
-//   };
-
-//   const updateMember = (index, value) => {
-//     const members = [...formData.members];
-//     members[index] = value;
-//     setFormData({ ...formData, members });
-//   };
-
-//   const handleEdit = (team) => {
-//     setEditingTeam(team);
-//     setFormData({
-//       teamName: team.teamName,
-//       teamLeader: team.teamLeader,
-//       members: team.members || ['']
-//     });
-//     setShowForm(true);
-//   };
-
-//   const handleDelete = async (teamId) => {
-//     if (window.confirm('Are you sure you want to delete this team?')) {
-//       const result = await deleteTeam(teamId);
-//       if (result.success) {
-//         fetchTeams();
-//       }
-//     }
-//   };
-
-//   const selectedEventData = events.find(e => e.id === selectedEvent);
-
-//   return (
-//     <div className="min-h-screen bg-gray-100">
-//       <AdminSidebar />
-//       <div className="p-8">
-//         <div className="max-w-7xl mx-auto">
-//           <h1 className="text-3xl font-bold text-gray-800 mb-6">Manage Teams</h1>
-          
-//           <div className="bg-white rounded-lg shadow-md p-4 mb-6">
-//             <label className="block text-gray-700 font-semibold mb-2">Select Event</label>
-//             <select
-//               value={selectedEvent}
-//               onChange={(e) => setSelectedEvent(e.target.value)}
-//               className="border rounded-lg px-3 py-2 w-full md:w-64"
-//             >
-//               {events.map((event) => (
-//                 <option key={event.id} value={event.id}>{event.title}</option>
-//               ))}
-//             </select>
-//             {selectedEventData && (
-//               <p className="text-sm text-gray-500 mt-2">
-//                 {selectedEventData.date} at {selectedEventData.time} | {selectedEventData.venue}
-//               </p>
-//             )}
-//           </div>
-
-//           <div className="flex justify-between items-center mb-6">
-//             <h2 className="text-2xl font-bold text-gray-800">Teams ({teams.length})</h2>
-//             <button
-//               onClick={() => {
-//                 setEditingTeam(null);
-//                 setFormData({ teamName: '', teamLeader: '', members: [''] });
-//                 setShowForm(!showForm);
-//               }}
-//               className="bg-green-600 text-white px-6 py-2 rounded-lg hover:bg-green-700"
-//               disabled={!selectedEvent}
-//             >
-//               + Add Team
-//             </button>
-//           </div>
-
-//           {showForm && (
-//             <div className="bg-white rounded-lg shadow-md p-6 mb-6">
-//               <h2 className="text-xl font-bold mb-4">{editingTeam ? 'Edit Team' : 'Add New Team'}</h2>
-//               <form onSubmit={handleSubmit}>
-//                 <div className="mb-4">
-//                   <label className="block text-gray-700 font-semibold mb-2">Team Name</label>
-//                   <input
-//                     type="text"
-//                     required
-//                     value={formData.teamName}
-//                     onChange={(e) => setFormData({ ...formData, teamName: e.target.value })}
-//                     className="w-full border rounded-lg px-3 py-2"
-//                   />
-//                 </div>
-                
-//                 <div className="mb-4">
-//                   <label className="block text-gray-700 font-semibold mb-2">Team Leader</label>
-//                   <input
-//                     type="text"
-//                     required
-//                     value={formData.teamLeader}
-//                     onChange={(e) => setFormData({ ...formData, teamLeader: e.target.value })}
-//                     className="w-full border rounded-lg px-3 py-2"
-//                   />
-//                 </div>
-                
-//                 <div className="mb-4">
-//                   <label className="block text-gray-700 font-semibold mb-2">Team Members</label>
-//                   {formData.members.map((member, index) => (
-//                     <div key={index} className="flex gap-2 mb-2">
-//                       <input
-//                         type="text"
-//                         placeholder={`Member ${index + 1}`}
-//                         value={member}
-//                         onChange={(e) => updateMember(index, e.target.value)}
-//                         className="flex-1 border rounded-lg px-3 py-2"
-//                       />
-//                       {index > 0 && (
-//                         <button
-//                           type="button"
-//                           onClick={() => removeMemberField(index)}
-//                           className="bg-red-500 text-white px-3 py-1 rounded"
-//                         >
-//                           Remove
-//                         </button>
-//                       )}
-//                     </div>
-//                   ))}
-//                   <button
-//                     type="button"
-//                     onClick={addMemberField}
-//                     className="text-blue-600 mt-2 text-sm"
-//                   >
-//                     + Add Member
-//                   </button>
-//                 </div>
-                
-//                 <button type="submit" className="bg-blue-600 text-white px-6 py-2 rounded-lg hover:bg-blue-700">
-//                   {editingTeam ? 'Update' : 'Save'} Team
-//                 </button>
-//               </form>
-//             </div>
-//           )}
-
-//           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-//             {teams.map((team) => (
-//               <TeamCard
-//                 key={team.id}
-//                 team={team}
-//                 onEdit={handleEdit}
-//                 onDelete={handleDelete}
-//               />
-//             ))}
-//           </div>
-//         </div>
-//       </div>
-//     </div>
-//   );
-// };
-
-// export default Teams;
-
-
-
-
-
-
-
-
-
-
 // src/pages/Teams.jsx
 import React, { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import AdminLayout from '../components/AdminLayout';
+import ConfirmModal from '../components/ConfirmModal';
+import { TeamCardSkeleton } from '../components/Skeletons';
 import { getAllEvents, getTeamsByEvent, addTeam, updateTeam, deleteTeam } from '../firebase/realtime.service';
-import { Users, Calendar, MapPin, Plus, Edit2, Trash2, Save, UserPlus, UserMinus } from 'lucide-react';
+import { Users, Calendar, MapPin, Plus, Edit2, Trash2, Save, UserPlus, UserMinus, X } from 'lucide-react';
 
 const Teams = () => {
   const [events, setEvents] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState('');
   const [teams, setTeams] = useState([]);
+  const [loading, setLoading] = useState(true);
   const [showForm, setShowForm] = useState(false);
   const [editingTeam, setEditingTeam] = useState(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     teamName: '',
     teamLeader: '',
     members: ['']
+  });
+
+  // Modal State for deleting teams
+  const [deleteModal, setDeleteModal] = useState({
+    isOpen: false,
+    teamId: null,
+    teamName: '',
+    isDeleting: false
   });
 
   useEffect(() => {
@@ -273,23 +41,28 @@ const Teams = () => {
 
   const fetchEvents = async () => {
     const result = await getAllEvents();
-    if (result.success) {
+    if (result.success && result.events.length > 0) {
       setEvents(result.events);
-      if (result.events.length > 0) {
-        setSelectedEvent(result.events[0].id);
-      }
+      setSelectedEvent(result.events[0].id);
+    } else {
+      setLoading(false);
     }
   };
 
   const fetchTeams = async () => {
+    setLoading(true);
     const result = await getTeamsByEvent(selectedEvent);
     if (result.success) {
       setTeams(result.teams);
+    } else {
+      toast.error('Failed to load teams: ' + (result.error || ''));
     }
+    setLoading(false);
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    setIsSubmitting(true);
     const teamData = {
       ...formData,
       eventId: selectedEvent,
@@ -303,30 +76,16 @@ const Teams = () => {
       result = await addTeam(teamData);
     }
     
+    setIsSubmitting(false);
     if (result.success) {
+      toast.success(editingTeam ? `Team "${formData.teamName}" updated!` : `Team "${formData.teamName}" added!`);
       fetchTeams();
       setShowForm(false);
       setEditingTeam(null);
       setFormData({ teamName: '', teamLeader: '', members: [''] });
-      alert('Team saved successfully!');
     } else {
-      alert('Error saving team');
+      toast.error('Error saving team: ' + (result.error || ''));
     }
-  };
-
-  const addMemberField = () => {
-    setFormData({ ...formData, members: [...formData.members, ''] });
-  };
-
-  const removeMemberField = (index) => {
-    const members = formData.members.filter((_, i) => i !== index);
-    setFormData({ ...formData, members });
-  };
-
-  const updateMember = (index, value) => {
-    const members = [...formData.members];
-    members[index] = value;
-    setFormData({ ...formData, members });
   };
 
   const handleEdit = (team) => {
@@ -334,58 +93,73 @@ const Teams = () => {
     setFormData({
       teamName: team.teamName,
       teamLeader: team.teamLeader,
-      members: team.members || ['']
+      members: team.members && team.members.length > 0 ? team.members : ['']
     });
     setShowForm(true);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const handleDelete = async (teamId) => {
-    if (window.confirm('Are you sure you want to delete this team?')) {
-      const result = await deleteTeam(teamId);
-      if (result.success) {
-        fetchTeams();
-        alert('Team deleted successfully!');
-      }
+  const openDeleteModal = (team) => {
+    setDeleteModal({
+      isOpen: true,
+      teamId: team.id,
+      teamName: team.teamName,
+      isDeleting: false
+    });
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteModal.teamId) return;
+    setDeleteModal((prev) => ({ ...prev, isDeleting: true }));
+
+    const result = await deleteTeam(deleteModal.teamId);
+    if (result.success) {
+      toast.success(`Team "${deleteModal.teamName}" removed successfully`);
+      fetchTeams();
+    } else {
+      toast.error(`Error deleting team: ${result.error || ''}`);
     }
+
+    setDeleteModal({
+      isOpen: false,
+      teamId: null,
+      teamName: '',
+      isDeleting: false
+    });
+  };
+
+  const addMemberField = () => {
+    setFormData({
+      ...formData,
+      members: [...formData.members, '']
+    });
+  };
+
+  const removeMemberField = (index) => {
+    const newMembers = formData.members.filter((_, i) => i !== index);
+    setFormData({
+      ...formData,
+      members: newMembers.length ? newMembers : ['']
+    });
+  };
+
+  const updateMember = (index, value) => {
+    const newMembers = [...formData.members];
+    newMembers[index] = value;
+    setFormData({
+      ...formData,
+      members: newMembers
+    });
   };
 
   const selectedEventData = events.find(e => e.id === selectedEvent);
 
   return (
     <AdminLayout>
-      <div className="mb-8">
-        <h1 className="text-4xl font-bold text-gray-800 mb-2">Manage Teams</h1>
-        <p className="text-gray-600">Add and manage teams for your fest events</p>
-      </div>
-
-      {/* Event Selector Card */}
-      <div className="bg-white rounded-2xl shadow-md p-6 mb-6">
-        <div className="flex items-center gap-3 mb-4">
-          <Calendar size={24} className="text-blue-600" />
-          <label className="text-gray-700 font-semibold text-lg">Select Event</label>
-        </div>
-        <select
-          value={selectedEvent}
-          onChange={(e) => setSelectedEvent(e.target.value)}
-          className="w-full md:w-96 border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500 transition"
-        >
-          {events.map((event) => (
-            <option key={event.id} value={event.id}>{event.title}</option>
-          ))}
-        </select>
-        {selectedEventData && (
-          <div className="mt-3 flex flex-wrap gap-4 text-sm text-gray-500">
-            <span className="flex items-center gap-1"><Calendar size={14} /> {selectedEventData.date}</span>
-            <span className="flex items-center gap-1"><MapPin size={14} /> {selectedEventData.venue}</span>
-          </div>
-        )}
-      </div>
-
-      {/* Header with Team Count */}
-      <div className="flex justify-between items-center mb-6">
-        <div className="flex items-center gap-3">
-          <Users size={28} className="text-purple-600" />
-          <h2 className="text-2xl font-bold text-gray-800">Teams ({teams.length})</h2>
+      <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
+        <div>
+          <h1 className="text-4xl font-bold text-gray-800 mb-2">Manage Teams</h1>
+          <p className="text-gray-600">Register and manage teams for each event</p>
         </div>
         <button
           onClick={() => {
@@ -393,60 +167,85 @@ const Teams = () => {
             setFormData({ teamName: '', teamLeader: '', members: [''] });
             setShowForm(!showForm);
           }}
-          className="bg-gradient-to-r from-green-500 to-green-600 text-white px-6 py-3 rounded-xl hover:shadow-lg transition-all flex items-center gap-2"
-          disabled={!selectedEvent}
+          className="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-6 py-3 rounded-xl hover:shadow-lg transition-all flex items-center gap-2 font-medium"
         >
-          <Plus size={20} />
+          {showForm ? <X size={20} /> : <Plus size={20} />}
           {showForm ? 'Cancel' : 'Add Team'}
         </button>
       </div>
 
+      {/* Event Selector */}
+      <div className="bg-white rounded-2xl shadow-md p-6 mb-8 border border-gray-100">
+        <div className="flex items-center gap-3 mb-4">
+          <Calendar size={24} className="text-blue-600" />
+          <label className="text-gray-700 font-semibold text-lg">Select Event</label>
+        </div>
+        <select
+          value={selectedEvent}
+          onChange={(e) => setSelectedEvent(e.target.value)}
+          className="w-full md:w-96 border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 font-medium focus:outline-none focus:border-blue-500 transition"
+        >
+          {events.map((event) => (
+            <option key={event.id} value={event.id}>
+              {event.title} ({event.date})
+            </option>
+          ))}
+        </select>
+        {selectedEventData && (
+          <div className="mt-4 flex flex-wrap gap-4 text-sm text-gray-500">
+            <span className="flex items-center gap-1"><Calendar size={14} /> {selectedEventData.date}</span>
+            <span className="flex items-center gap-1"><MapPin size={14} /> {selectedEventData.venue}</span>
+            <span className="flex items-center gap-1"><Users size={14} /> {teams.length} Teams Registered</span>
+          </div>
+        )}
+      </div>
+
       {/* Add/Edit Form */}
       {showForm && (
-        <div className="bg-white rounded-2xl shadow-lg p-6 mb-8">
+        <div className="bg-white rounded-2xl shadow-xl p-8 mb-8 border border-gray-100 animate-fade-in">
           <h2 className="text-2xl font-bold text-gray-800 mb-6">
-            {editingTeam ? 'Edit Team' : 'Create New Team'}
+            {editingTeam ? 'Edit Team' : 'Add New Team'}
           </h2>
           <form onSubmit={handleSubmit}>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
               <div>
-                <label className="block text-gray-700 font-semibold mb-2">Team Name</label>
+                <label className="block text-gray-700 font-semibold mb-2">Team Name *</label>
                 <input
                   type="text"
+                  placeholder="e.g. Code Wizards, Cyber Titans"
                   required
                   value={formData.teamName}
                   onChange={(e) => setFormData({ ...formData, teamName: e.target.value })}
-                  className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500 transition"
-                  placeholder="Enter team name"
+                  className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
-              
               <div>
-                <label className="block text-gray-700 font-semibold mb-2">Team Leader</label>
+                <label className="block text-gray-700 font-semibold mb-2">Team Leader *</label>
                 <input
                   type="text"
+                  placeholder="Leader Full Name"
                   required
                   value={formData.teamLeader}
                   onChange={(e) => setFormData({ ...formData, teamLeader: e.target.value })}
-                  className="w-full border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500 transition"
-                  placeholder="Enter team leader name"
+                  className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
                 />
               </div>
             </div>
-            
-            <div className="mt-6">
+
+            {/* Team Members */}
+            <div className="mb-6">
               <label className="block text-gray-700 font-semibold mb-2">Team Members</label>
               <div className="space-y-3">
                 {formData.members.map((member, index) => (
-                  <div key={index} className="flex gap-3 items-center">
+                  <div key={index} className="flex gap-2">
                     <input
                       type="text"
-                      placeholder={`Member ${index + 1} name`}
+                      placeholder={`Member ${index + 1} Name`}
                       value={member}
                       onChange={(e) => updateMember(index, e.target.value)}
-                      className="flex-1 border-2 border-gray-200 rounded-xl px-4 py-3 focus:outline-none focus:border-blue-500 transition"
+                      className="flex-1 border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500"
                     />
-                    {index > 0 && (
+                    {formData.members.length > 1 && (
                       <button
                         type="button"
                         onClick={() => removeMemberField(index)}
@@ -462,20 +261,21 @@ const Teams = () => {
               <button
                 type="button"
                 onClick={addMemberField}
-                className="mt-3 text-blue-600 hover:text-blue-700 transition flex items-center gap-2"
+                className="mt-3 text-blue-600 hover:text-blue-700 transition flex items-center gap-2 font-medium"
               >
                 <UserPlus size={18} />
-                Add Member
+                Add Another Member
               </button>
             </div>
             
             <div className="flex gap-3 mt-8">
               <button 
                 type="submit" 
-                className="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-8 py-3 rounded-xl hover:shadow-lg transition-all flex items-center gap-2"
+                disabled={isSubmitting}
+                className="bg-gradient-to-r from-blue-500 to-blue-600 text-white px-8 py-3 rounded-xl hover:shadow-lg transition-all flex items-center gap-2 font-semibold disabled:opacity-50"
               >
                 <Save size={18} />
-                {editingTeam ? 'Update Team' : 'Save Team'}
+                {isSubmitting ? 'Saving...' : (editingTeam ? 'Update Team' : 'Save Team')}
               </button>
               <button
                 type="button"
@@ -483,7 +283,7 @@ const Teams = () => {
                   setShowForm(false);
                   setEditingTeam(null);
                 }}
-                className="bg-gray-500 text-white px-8 py-3 rounded-xl hover:bg-gray-600 transition"
+                className="bg-gray-100 hover:bg-gray-200 text-gray-700 px-8 py-3 rounded-xl transition font-medium"
               >
                 Cancel
               </button>
@@ -492,68 +292,95 @@ const Teams = () => {
         </div>
       )}
 
-      {/* Teams Grid */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-        {teams.map((team) => (
-          <div key={team.id} className="bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 transform hover:scale-105">
-            <div className="bg-gradient-to-r from-purple-500 to-pink-500 p-4 text-white">
-              <h3 className="text-xl font-bold">{team.teamName}</h3>
-            </div>
-            <div className="p-5">
-              <div className="space-y-2 mb-4">
-                <p className="flex items-center gap-2 text-gray-600">
-                  <Users size={16} /> Leader: {team.teamLeader}
-                </p>
-                <p className="flex items-center gap-2 text-gray-600">
-                  <Users size={16} /> Members: {team.members?.length || 0}
-                </p>
+      {/* Teams Grid: Skeleton UI or Cards */}
+      {loading ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {[1, 2, 3, 4, 5, 6].map((i) => (
+            <TeamCardSkeleton key={i} />
+          ))}
+        </div>
+      ) : teams.length > 0 ? (
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          {teams.map((team) => (
+            <div key={team.id} className="bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 border border-gray-100">
+              <div className="bg-gradient-to-r from-purple-500 to-indigo-600 p-4 text-white">
+                <h3 className="text-xl font-bold">{team.teamName}</h3>
               </div>
-              
-              {/* Show members preview */}
-              {team.members && team.members.length > 0 && (
-                <div className="mb-4">
-                  <p className="text-sm text-gray-500 mb-2">Team Members:</p>
-                  <div className="flex flex-wrap gap-1">
-                    {team.members.slice(0, 3).map((member, idx) => (
-                      <span key={idx} className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">
-                        {member}
-                      </span>
-                    ))}
-                    {team.members.length > 3 && (
-                      <span className="text-xs bg-gray-100 text-gray-600 px-2 py-1 rounded-full">
-                        +{team.members.length - 3} more
-                      </span>
-                    )}
-                  </div>
+              <div className="p-5">
+                <div className="space-y-2 mb-4">
+                  <p className="flex items-center gap-2 text-gray-600">
+                    <Users size={16} className="text-blue-500" /> Leader: <strong>{team.teamLeader}</strong>
+                  </p>
+                  <p className="flex items-center gap-2 text-gray-600">
+                    <Users size={16} className="text-purple-500" /> Members: {team.members?.length || 0}
+                  </p>
                 </div>
-              )}
-              
-              <div className="flex gap-2">
-                <button 
-                  onClick={() => handleEdit(team)} 
-                  className="flex-1 bg-yellow-500 text-white px-4 py-2 rounded-xl hover:bg-yellow-600 transition flex items-center justify-center gap-2"
-                >
-                  <Edit2 size={16} /> Edit
-                </button>
-                <button 
-                  onClick={() => handleDelete(team.id)} 
-                  className="flex-1 bg-red-500 text-white px-4 py-2 rounded-xl hover:bg-red-600 transition flex items-center justify-center gap-2"
-                >
-                  <Trash2 size={16} /> Delete
-                </button>
+                
+                {/* Show members preview */}
+                {team.members && team.members.length > 0 && (
+                  <div className="mb-4">
+                    <p className="text-xs uppercase font-semibold text-gray-400 mb-2">Team Members:</p>
+                    <div className="flex flex-wrap gap-1">
+                      {team.members.slice(0, 3).map((member, idx) => (
+                        <span key={idx} className="text-xs bg-gray-100 text-gray-700 px-2.5 py-1 rounded-lg">
+                          {member}
+                        </span>
+                      ))}
+                      {team.members.length > 3 && (
+                        <span className="text-xs bg-gray-100 text-gray-700 px-2.5 py-1 rounded-lg">
+                          +{team.members.length - 3} more
+                        </span>
+                      )}
+                    </div>
+                  </div>
+                )}
+                
+                <div className="flex gap-2 pt-2 border-t border-gray-100">
+                  <button 
+                    onClick={() => handleEdit(team)} 
+                    className="flex-1 bg-yellow-500 text-white px-4 py-2 rounded-xl hover:bg-yellow-600 transition flex items-center justify-center gap-2 text-sm font-medium"
+                  >
+                    <Edit2 size={16} /> Edit
+                  </button>
+                  <button 
+                    onClick={() => openDeleteModal(team)} 
+                    className="flex-1 bg-red-50 hover:bg-red-500 text-red-600 hover:text-white border border-red-200 px-4 py-2 rounded-xl transition flex items-center justify-center gap-2 text-sm font-medium"
+                  >
+                    <Trash2 size={16} /> Delete
+                  </button>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
-      </div>
-      
-      {teams.length === 0 && !showForm && (
-        <div className="text-center py-16 bg-white rounded-2xl shadow-md">
+          ))}
+        </div>
+      ) : (
+        <div className="text-center py-16 bg-white rounded-2xl shadow-md border border-gray-100">
           <Users size={64} className="text-gray-300 mx-auto mb-4" />
-          <p className="text-gray-500 text-lg">No teams found for this event</p>
-          <p className="text-gray-400 mt-2">Click "Add Team" to get started!</p>
+          <h3 className="text-lg font-bold text-gray-700 mb-1">No teams found for this event</h3>
+          <p className="text-gray-500 text-sm">Click "Add Team" to register teams.</p>
         </div>
       )}
+
+      {/* Confirmation Modal for Team Deletion */}
+      <ConfirmModal
+        isOpen={deleteModal.isOpen}
+        onClose={() => setDeleteModal({ isOpen: false, teamId: null, teamName: '', isDeleting: false })}
+        onConfirm={confirmDelete}
+        loading={deleteModal.isDeleting}
+        title="Delete Team?"
+        message={
+          <>
+            Are you sure you want to delete <strong className="text-gray-900 font-bold">{deleteModal.teamName}</strong>?
+            <br />
+            <span className="text-red-500 font-medium mt-1 inline-block">
+              All scores recorded for this team will also be permanently removed.
+            </span>
+          </>
+        }
+        confirmText="Yes, Delete Team"
+        cancelText="Cancel"
+        type="danger"
+      />
     </AdminLayout>
   );
 };

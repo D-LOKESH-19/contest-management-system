@@ -73,7 +73,8 @@ const firebaseConfig = {
 // Initialize Firebase
 const app = initializeApp(firebaseConfig);
 
-// Export services
+// Export services and config
+export { firebaseConfig };
 export const auth = getAuth(app);
 export const database = getDatabase(app);
 

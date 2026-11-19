@@ -135,7 +135,7 @@ export const deleteTeam = async (teamId) => {
 };
 
 // ============ SCORES CRUD ============
-export const addOrUpdateScore = async (eventId, teamId, score) => {
+export const addOrUpdateScore = async (eventId, teamId, score, roundScores = null) => {
   try {
     // Check if score exists
     const q = query(
@@ -145,21 +145,26 @@ export const addOrUpdateScore = async (eventId, teamId, score) => {
     );
     const querySnapshot = await getDocs(q);
     
+    const numericScore = Number(score) || 0;
+    const payload = {
+      score: numericScore,
+      updatedAt: new Date().toISOString()
+    };
+    if (roundScores !== null && typeof roundScores === 'object') {
+      payload.roundScores = roundScores;
+    }
+    
     if (querySnapshot.empty) {
       // Create new score
       await addDoc(collection(db, "scores"), {
         eventId,
         teamId,
-        score: Number(score),
-        updatedAt: new Date().toISOString()
+        ...payload
       });
     } else {
       // Update existing score
       const scoreDoc = querySnapshot.docs[0];
-      await updateDoc(doc(db, "scores", scoreDoc.id), {
-        score: Number(score),
-        updatedAt: new Date().toISOString()
-      });
+      await updateDoc(doc(db, "scores", scoreDoc.id), payload);
     }
     return { success: true };
   } catch (error) {
@@ -202,7 +207,8 @@ export const getLeaderboardData = (eventId, callback) => {
         const teamScore = scores.find(s => s.teamId === team.id);
         return {
           ...team,
-          score: teamScore ? teamScore.score : 0
+          score: teamScore ? (Number(teamScore.score) || 0) : 0,
+          roundScores: teamScore?.roundScores || {}
         };
       });
       
@@ -238,9 +244,15 @@ export const getTeamWithScore = async (teamId, eventId) => {
       where("eventId", "==", eventId)
     );
     const scoreSnapshot = await getDocs(scoreQuery);
-    const score = scoreSnapshot.empty ? 0 : scoreSnapshot.docs[0].data().score;
+    let score = 0;
+    let roundScores = {};
+    if (!scoreSnapshot.empty) {
+      const data = scoreSnapshot.docs[0].data();
+      score = Number(data.score) || 0;
+      roundScores = data.roundScores || {};
+    }
     
-    return { success: true, team: { ...team, score } };
+    return { success: true, team: { ...team, score, roundScores } };
   } catch (error) {
     return { success: false, error: error.message };
   }

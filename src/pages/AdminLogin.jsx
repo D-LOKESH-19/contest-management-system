@@ -117,15 +117,19 @@ const AdminLogin = () => {
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
-  const { login, currentUser } = useAuth();
+  const { login, currentUser, isCoordinator } = useAuth();
   const navigate = useNavigate();
 
-  // If already logged in, redirect to dashboard
+  // If already logged in, redirect to appropriate role portal
   useEffect(() => {
     if (currentUser) {
-      navigate('/dashboard');
+      if (isCoordinator) {
+        navigate('/admin/attendance');
+      } else {
+        navigate('/dashboard');
+      }
     }
-  }, [currentUser, navigate]);
+  }, [currentUser, isCoordinator, navigate]);
 
   const handleSubmit = async (e) => {
     e.preventDefault();
@@ -157,10 +161,14 @@ const AdminLogin = () => {
         {/* Login Card */}
         <div className="backdrop-blur-xl bg-white/10 rounded-2xl shadow-2xl p-8 border border-white/20 animate-slide-up">
           <div className="text-center mb-8">
-            <div className="inline-block p-4 bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl mb-4 animate-float">
-              <Shield size={40} className="text-white" />
+            <div className="inline-block p-3 bg-white/15 rounded-3xl mb-4 backdrop-blur-md shadow-lg border border-white/20 animate-float">
+              <img
+                src="/MyEventsLogo.png"
+                alt="MyEvents"
+                className="w-16 h-16 object-contain rounded-2xl drop-shadow-md"
+              />
             </div>
-            <h2 className="text-3xl font-bold text-white mb-2">Admin Login</h2>
+            <h2 className="text-3xl font-extrabold text-white mb-2">MyEvents Admin</h2>
             <p className="text-white/70">Access the organizer dashboard</p>
           </div>
           
@@ -218,10 +226,20 @@ const AdminLogin = () => {
             </button>
           </form>
           
-          <div className="mt-6 text-center">
+          {/* <div className="mt-6 text-center">
             <p className="text-white/40 text-sm">
               Demo: admin@fest.com / admin123
             </p>
+          </div> */}
+
+          <div className="mt-4 pt-4 border-t border-white/10 text-center">
+            <a
+              href="/coordinator-login"
+              className="text-xs font-bold text-teal-300 hover:text-teal-200 transition inline-flex items-center gap-1"
+            >
+              <span>Attendance Coordinator? Sign in here</span>
+              <span>→</span>
+            </a>
           </div>
         </div>
         
@@ -233,7 +251,7 @@ const AdminLogin = () => {
         </div>
       </div>
 
-      <style jsx>{`
+      <style>{`
         @keyframes float {
           0%, 100% { transform: translateY(0px); }
           50% { transform: translateY(-10px); }

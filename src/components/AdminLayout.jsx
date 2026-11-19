@@ -1,243 +1,3 @@
-// // src/components/AdminLayout.jsx
-// import React, { useState, useEffect } from 'react';
-// import { Link, useNavigate, useLocation } from 'react-router-dom';
-// import { useAuth } from '../contexts/AuthContext';
-// import {
-//   LayoutDashboard,
-//   Calendar,
-//   Users,
-//   Target,
-//   LogOut,
-//   Menu,
-//   X,
-//   Trophy,
-//   ChevronLeft,
-//   ChevronRight,
-//   User,
-//   Bell,
-//   Settings
-// } from 'lucide-react';
-
-// const AdminLayout = ({ children }) => {
-//   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
-//   const [isMobile, setIsMobile] = useState(false);
-//   const { currentUser, logout } = useAuth();
-//   const navigate = useNavigate();
-//   const location = useLocation();
-
-//   useEffect(() => {
-//     const checkScreenSize = () => {
-//       const mobile = window.innerWidth < 1024;
-//       setIsMobile(mobile);
-//       if (mobile) {
-//         setIsSidebarOpen(false);
-//       } else {
-//         setIsSidebarOpen(true);
-//       }
-//     };
-    
-//     checkScreenSize();
-//     window.addEventListener('resize', checkScreenSize);
-//     return () => window.removeEventListener('resize', checkScreenSize);
-//   }, []);
-
-//   const handleLogout = async () => {
-//     await logout();
-//     navigate('/admin-login');
-//   };
-
-//   const menuItems = [
-//     { path: '/dashboard', icon: LayoutDashboard, name: 'Dashboard', color: 'from-blue-500 to-blue-600' },
-//     { path: '/events', icon: Calendar, name: 'Events', color: 'from-green-500 to-green-600' },
-//     { path: '/teams', icon: Users, name: 'Teams', color: 'from-purple-500 to-purple-600' },
-//     { path: '/scores', icon: Target, name: 'Scores', color: 'from-red-500 to-red-600' },
-//   ];
-
-//   // Get user initial for avatar
-//   const userInitial = currentUser?.email ? currentUser.email.charAt(0).toUpperCase() : 'A';
-//   const userName = currentUser?.email ? currentUser.email.split('@')[0] : 'Admin';
-
-//   return (
-//     <div className="min-h-screen bg-gray-100">
-//       {/* Top Navbar */}
-//       <nav className="fixed top-0 right-0 left-0 bg-white shadow-md z-30 transition-all duration-300" style={{ left: isSidebarOpen && !isMobile ? '280px' : '0' }}>
-//         <div className="flex items-center justify-between px-6 py-4">
-//           {/* Left side - Menu Toggle + Title */}
-//           <div className="flex items-center gap-4">
-//             <button
-//               onClick={() => setIsSidebarOpen(!isSidebarOpen)}
-//               className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
-//             >
-//               {isSidebarOpen ? <ChevronLeft size={20} /> : <Menu size={20} />}
-//             </button>
-//             <div className="flex items-center gap-2">
-//               <Trophy className="text-blue-600" size={24} />
-//               <span className="font-bold text-xl text-gray-800 hidden sm:inline">Fest Manager</span>
-//             </div>
-//           </div>
-
-//           {/* Right side - User Info */}
-//           <div className="flex items-center gap-4">
-//             {/* Notification Bell */}
-//             <button className="relative p-2 rounded-lg hover:bg-gray-100 transition-colors">
-//               <Bell size={20} className="text-gray-600" />
-//               <span className="absolute top-1 right-1 w-2 h-2 bg-red-500 rounded-full"></span>
-//             </button>
-            
-//             {/* User Dropdown */}
-//             <div className="relative group">
-//               <button className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 transition-colors">
-//                 <div className="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold">
-//                   {userInitial}
-//                 </div>
-//                 <div className="hidden md:block text-left">
-//                   <p className="text-sm font-semibold text-gray-800">{userName}</p>
-//                   <p className="text-xs text-gray-500">Administrator</p>
-//                 </div>
-//               </button>
-              
-//               {/* Dropdown Menu */}
-//               <div className="absolute right-0 mt-2 w-48 bg-white rounded-xl shadow-lg opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 z-50">
-//                 <div className="p-2">
-//                   <div className="px-4 py-2 border-b border-gray-100">
-//                     <p className="text-sm font-semibold text-gray-800">{currentUser?.email}</p>
-//                     <p className="text-xs text-gray-500">Admin Access</p>
-//                   </div>
-//                   <button
-//                     onClick={handleLogout}
-//                     className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors mt-1"
-//                   >
-//                     <LogOut size={16} />
-//                     Logout
-//                   </button>
-//                 </div>
-//               </div>
-//             </div>
-//           </div>
-//         </div>
-//       </nav>
-
-//       {/* Sidebar */}
-//       <aside
-//         className={`fixed left-0 top-0 h-full bg-gradient-to-b from-gray-900 to-gray-800 text-white z-20
-//           transition-all duration-300 shadow-2xl overflow-y-auto
-//           ${isSidebarOpen ? 'w-72' : 'w-0 md:w-20'} 
-//           ${!isSidebarOpen && 'overflow-hidden'}
-//         `}
-//         style={{ top: 0 }}
-//       >
-//         {/* Logo Area - Only when open */}
-//         {isSidebarOpen && (
-//           <div className="pt-20 pb-6 px-6 border-b border-gray-700 mb-6">
-//             <div className="text-center">
-//               <div className="bg-gradient-to-r from-blue-500 to-purple-500 rounded-2xl p-4 inline-block mb-3">
-//                 <Trophy className="w-10 h-10 text-white" />
-//               </div>
-//               <h2 className="text-2xl font-bold bg-gradient-to-r from-blue-400 to-purple-400 bg-clip-text text-transparent">
-//                 Fest Manager
-//               </h2>
-//               <p className="text-xs text-gray-400 mt-1">Admin Dashboard</p>
-//             </div>
-//           </div>
-//         )}
-
-//         {/* Collapsed Logo */}
-//         {!isSidebarOpen && !isMobile && (
-//           <div className="pt-20 pb-6 flex justify-center">
-//             <div className="bg-gradient-to-r from-blue-500 to-purple-500 rounded-xl p-2">
-//               <Trophy className="w-6 h-6 text-white" />
-//             </div>
-//           </div>
-//         )}
-
-//         {/* Menu Items */}
-//         <nav className="flex-1 px-3 space-y-2">
-//           {menuItems.map((item) => {
-//             const isActive = location.pathname === item.path;
-//             const Icon = item.icon;
-//             return (
-//               <Link
-//                 key={item.path}
-//                 to={item.path}
-//                 className={`
-//                   flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200 group
-//                   ${isActive
-//                     ? `bg-gradient-to-r ${item.color} text-white shadow-lg`
-//                     : 'text-gray-300 hover:bg-gray-700/50 hover:text-white'
-//                   }
-//                   ${!isSidebarOpen && 'justify-center'}
-//                 `}
-//               >
-//                 <Icon size={20} />
-//                 {isSidebarOpen && <span className="font-medium">{item.name}</span>}
-//                 {!isSidebarOpen && !isMobile && (
-//                   <div className="absolute left-full ml-2 px-2 py-1 bg-gray-900 text-white text-sm rounded-md opacity-0 group-hover:opacity-100 transition-opacity whitespace-nowrap z-50">
-//                     {item.name}
-//                   </div>
-//                 )}
-//               </Link>
-//             );
-//           })}
-//         </nav>
-
-//         {/* Logout Button at Bottom */}
-//         {isSidebarOpen && (
-//           <div className="absolute bottom-0 left-0 right-0 p-4 border-t border-gray-700">
-//             <button
-//               onClick={handleLogout}
-//               className="flex items-center gap-3 w-full px-4 py-3 rounded-xl bg-red-600/20 hover:bg-red-600 transition-all duration-200 text-red-400 hover:text-white"
-//             >
-//               <LogOut size={20} />
-//               <span className="font-medium">Logout</span>
-//             </button>
-//           </div>
-//         )}
-//       </aside>
-
-//       {/* Main Content */}
-//       <main 
-//         className="min-h-screen transition-all duration-300 pt-16"
-//         style={{ 
-//           marginLeft: isSidebarOpen && !isMobile ? '280px' : '0',
-//           marginRight: 0
-//         }}
-//       >
-//         <div className="p-8">
-//           {children}
-//         </div>
-//       </main>
-
-//       {/* Mobile Overlay */}
-//       {isMobile && isSidebarOpen && (
-//         <div
-//           className="fixed inset-0 bg-black/50 z-15"
-//           onClick={() => setIsSidebarOpen(false)}
-//         />
-//       )}
-//     </div>
-//   );
-// };
-
-// export default AdminLayout;
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
 // src/components/AdminLayout.jsx
 import React, { useState } from 'react';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
@@ -250,171 +10,279 @@ import {
   LogOut,
   Menu,
   X,
+  MessageSquare,
+  BarChart3,
+  ClipboardCheck,
+  ShieldCheck,
+  Sparkles,
+  Zap,
   Trophy,
-  User,
-  Bell,
-  ChevronDown
+  Info
 } from 'lucide-react';
 
 const AdminLayout = ({ children }) => {
-  const [isMenuOpen, setIsMenuOpen] = useState(false);
-  const [isUserDropdownOpen, setIsUserDropdownOpen] = useState(false);
-  const { currentUser, logout } = useAuth();
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { currentUser, userProfile, isCoordinator, isAdmin, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
 
   const handleLogout = async () => {
+    const wasCoordinator = isCoordinator || location.pathname.startsWith('/coordinator');
     await logout();
-    navigate('/admin-login');
+    if (wasCoordinator) {
+      navigate('/coordinator-login');
+    } else {
+      navigate('/admin-login');
+    }
   };
 
-  const menuItems = [
-    { path: '/dashboard', icon: LayoutDashboard, name: 'Dashboard' },
-    { path: '/events', icon: Calendar, name: 'Events' },
-    { path: '/teams', icon: Users, name: 'Teams' },
-    { path: '/scores', icon: Target, name: 'Scores' },
+  const allMenuItems = [
+    { path: '/dashboard', icon: LayoutDashboard, name: 'Dashboard', adminOnly: true },
+    { path: '/events', icon: Calendar, name: 'Events', adminOnly: true },
+    { path: '/teams', icon: Users, name: 'Teams', adminOnly: true },
+    { path: '/scores', icon: Target, name: 'Scores', adminOnly: true },
+    { path: '/admin/attendance', icon: ClipboardCheck, name: 'Attendance Check-in' },
+    { path: '/admin/feedback-manager', icon: MessageSquare, name: 'Feedback Setup', adminOnly: true },
+    { path: '/admin/feedback-analytics', icon: BarChart3, name: 'Feedback Analytics', adminOnly: true },
+    { path: '/admin/coordinators', icon: ShieldCheck, name: 'Coordinators', adminOnly: true },
+    { path: '/coordinator/leaderboard', icon: Trophy, name: 'Leaderboard' },
+    { path: '/coordinator/about', icon: Info, name: 'About Portal' },
   ];
 
-  const userInitial = currentUser?.email ? currentUser.email.charAt(0).toUpperCase() : 'A';
-  const userName = currentUser?.email ? currentUser.email.split('@')[0] : 'Admin';
+  // If user is Attendance Coordinator, only show Attendance, Leaderboard, and About Portal inside portal
+  const menuItems = isCoordinator
+    ? allMenuItems.filter(item => !item.adminOnly)
+    : allMenuItems;
+
+  const mobileBottomItems = isCoordinator
+    ? [
+        { path: '/admin/attendance', icon: ClipboardCheck, name: 'Attendance' },
+        { path: '/coordinator/leaderboard', icon: Trophy, name: 'Leaderboard' },
+        { path: '/coordinator/about', icon: Info, name: 'About' },
+      ]
+    : [
+        { path: '/dashboard', icon: LayoutDashboard, name: 'Dashboard' },
+        { path: '/admin/attendance', icon: ClipboardCheck, name: 'Attendance' },
+        { path: '/coordinator/leaderboard', icon: Trophy, name: 'Leaderboard' },
+        { isAction: true, onClick: () => setIsMobileMenuOpen(true), icon: Menu, name: 'More' },
+      ];
+
+  const userInitial = userProfile?.name 
+    ? userProfile.name.charAt(0).toUpperCase()
+    : (currentUser?.email ? currentUser.email.charAt(0).toUpperCase() : 'A');
+  const userName = userProfile?.name || (currentUser?.email ? currentUser.email.split('@')[0] : 'Admin');
+  const userRoleTitle = isCoordinator ? 'Attendance Coordinator' : 'Administrator';
+
+  const isActiveRoute = (path) => {
+    if (path === '/coordinator/leaderboard' || path === '/admin/leaderboard') {
+      return location.pathname === '/coordinator/leaderboard' || location.pathname === '/admin/leaderboard';
+    }
+    if (path === '/coordinator/about' || path === '/admin/about') {
+      return location.pathname === '/coordinator/about' || location.pathname === '/admin/about';
+    }
+    if (path === '/dashboard') return location.pathname === '/dashboard';
+    if (path === '/admin/attendance' || path === '/coordinator/attendance') {
+      return (
+        location.pathname === '/admin/attendance' ||
+        location.pathname === '/coordinator/attendance' ||
+        location.pathname === '/attendance'
+      );
+    }
+    if (path === '/admin/coordinators') {
+      return location.pathname === '/admin/coordinators';
+    }
+    if (path === '/admin/feedback-manager') {
+      return location.pathname === '/admin/feedback-manager' || location.pathname === '/feedback-manager';
+    }
+    if (path === '/admin/feedback-analytics') {
+      return location.pathname === '/admin/feedback-analytics' || location.pathname === '/feedback-analytics';
+    }
+    return location.pathname.startsWith(path);
+  };
+
+  // Reusable Sidebar Content matching the reference image media_1795115165157_43b35aed.png
+  const renderSidebarContent = () => (
+    <div className="flex flex-col h-full justify-between p-5">
+      {/* Top Brand & Menu */}
+      <div>
+        {/* Brand Logo matching MyEvents Admin Panel */}
+        <div className="flex items-center justify-between px-3 py-4 mb-6">
+          <img
+            src="/MyEventsLogo.png"
+            alt="MyEvents"
+            className="h-10 w-auto max-w-[130px] object-contain shrink-0"
+          />
+          <span className="text-[10px] font-bold text-teal-700 bg-teal-50 px-2 py-0.5 rounded-md border border-teal-200">
+            {isCoordinator ? 'Coordinator' : 'Admin'}
+          </span>
+        </div>
+
+        {/* User Role Card */}
+        <div className="mb-4 mx-1 p-2.5 rounded-2xl bg-slate-50 border border-slate-100 flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-emerald-500 to-teal-600 text-white font-bold text-xs flex items-center justify-center shrink-0">
+            {userInitial}
+          </div>
+          <div className="min-w-0">
+            <p className="text-xs font-bold text-gray-800 truncate">{userName}</p>
+            <p className="text-[10px] font-semibold text-teal-600 truncate">{userRoleTitle}</p>
+          </div>
+        </div>
+
+        {/* Menu Items */}
+        <nav className="space-y-1.5">
+          {menuItems.map((item) => {
+            const active = isActiveRoute(item.path);
+            const Icon = item.icon;
+
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                onClick={() => setIsMobileMenuOpen(false)}
+                className={`relative flex items-center gap-3.5 px-4 py-3 rounded-2xl text-sm font-semibold transition-all duration-200 group ${
+                  active
+                    ? 'bg-emerald-50 text-emerald-700 border-l-4 border-emerald-500 rounded-r-2xl rounded-l-md shadow-2xs'
+                    : 'text-gray-600 hover:text-gray-900 hover:bg-gray-50'
+                }`}
+              >
+                <Icon
+                  size={20}
+                  className={`shrink-0 transition-colors ${
+                    active ? 'text-emerald-600' : 'text-gray-400 group-hover:text-gray-600'
+                  }`}
+                />
+                <span className="truncate">{item.name}</span>
+              </Link>
+            );
+          })}
+        </nav>
+      </div>
+
+      {/* Bottom Section: Sign Out Button & Copyright (Matching Image) */}
+      <div className="pt-6 border-t border-gray-100">
+        <button
+          onClick={handleLogout}
+          className="w-full flex items-center justify-center gap-2.5 px-4 py-3.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200/70 font-bold text-sm shadow-2xs transition-all active:scale-[0.98]"
+        >
+          <LogOut size={17} className="text-rose-500" />
+          <span>Sign Out</span>
+        </button>
+
+        <p className="text-center text-[11px] text-gray-400 font-medium mt-4">
+          © 2026 MyEvents
+        </p>
+      </div>
+    </div>
+  );
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      {/* Top Navbar */}
-      <nav className="fixed top-0 left-0 right-0 bg-white shadow-md z-50">
-        <div className="px-4 sm:px-6 lg:px-8">
-          <div className="flex items-center justify-between h-16">
-            {/* Logo and Menu Toggle */}
-            <div className="flex items-center gap-3">
-              <button
-                onClick={() => setIsMenuOpen(!isMenuOpen)}
-                className="p-2 rounded-lg hover:bg-gray-100 transition-colors"
-              >
-                {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
-              </button>
-              
-              <div className="flex items-center gap-2">
-                <Trophy className="text-blue-600" size={28} />
-                <span className="font-bold text-xl text-gray-800">Fest Manager</span>
-              </div>
-            </div>
+    <div className="min-h-screen bg-slate-50/80 text-gray-800">
+      {/* ======================================================= */}
+      {/* 1. DESKTOP PERMANENT SIDEBAR (Matching reference image) */}
+      {/* ======================================================= */}
+      <aside className="hidden lg:flex flex-col fixed left-0 top-0 h-full w-68 bg-white z-40 rounded-tr-3xl shadow-[4px_0_30px_rgba(0,0,0,0.03)] border-r border-gray-100">
+        {renderSidebarContent()}
+      </aside>
 
-            {/* User Info */}
-            <div className="relative">
-              <button
-                onClick={() => setIsUserDropdownOpen(!isUserDropdownOpen)}
-                className="flex items-center gap-3 p-2 rounded-lg hover:bg-gray-100 transition-colors"
-              >
-                <div className="w-10 h-10 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold">
-                  {userInitial}
-                </div>
-                <div className="hidden md:block text-left">
-                  <p className="text-sm font-semibold text-gray-800">{userName}</p>
-                  <p className="text-xs text-gray-500">Administrator</p>
-                </div>
-                <ChevronDown size={16} className="text-gray-500" />
-              </button>
+      {/* ======================================================= */}
+      {/* 2. MOBILE TOP BAR & SLIDE-OUT DRAWER                   */}
+      {/* ======================================================= */}
+      <header className="lg:hidden fixed top-0 left-0 right-0 h-16 bg-white border-b border-gray-100 z-40 px-4 flex items-center justify-between shadow-xs">
+        <div className="flex items-center gap-2.5">
+          <button
+            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="p-2 rounded-xl text-gray-600 hover:bg-gray-100 transition-colors"
+            aria-label="Toggle menu"
+          >
+            {isMobileMenuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
 
-              {/* User Dropdown */}
-              {isUserDropdownOpen && (
-                <>
-                  <div
-                    className="fixed inset-0 z-40"
-                    onClick={() => setIsUserDropdownOpen(false)}
-                  />
-                  <div className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-lg z-50 border border-gray-100">
-                    <div className="p-4 border-b border-gray-100">
-                      <p className="text-sm font-semibold text-gray-800">{currentUser?.email}</p>
-                      <p className="text-xs text-gray-500 mt-1">Administrator Access</p>
-                    </div>
-                    <div className="p-2">
-                      <button
-                        onClick={handleLogout}
-                        className="w-full flex items-center gap-2 px-4 py-2 text-sm text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                      >
-                        <LogOut size={16} />
-                        Logout
-                      </button>
-                    </div>
-                  </div>
-                </>
-              )}
-            </div>
+          <div className="flex items-center gap-2">
+            <img
+              src="/MyEventsLogo.png"
+              alt="MyEvents"
+              className="h-8 w-auto max-w-[120px] object-contain shrink-0"
+            />
           </div>
         </div>
-      </nav>
 
-      {/* Mobile Menu Overlay */}
-      {isMenuOpen && (
-        <>
+        {/* User Initial Avatar */}
+        <div className="w-9 h-9 rounded-full bg-gradient-to-r from-emerald-500 to-teal-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+          {userInitial}
+        </div>
+      </header>
+
+      {/* Mobile Drawer Overlay */}
+      {isMobileMenuOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex">
           <div
-            className="fixed inset-0 bg-black/50 z-40"
-            onClick={() => setIsMenuOpen(false)}
+            className="fixed inset-0 bg-black/40 backdrop-blur-xs transition-opacity"
+            onClick={() => setIsMobileMenuOpen(false)}
           />
-          
-          {/* Side Menu */}
-          <div className="fixed left-0 top-16 bottom-0 w-72 bg-white shadow-xl z-40 overflow-y-auto animate-slide-in">
-            <div className="p-4">
-              {/* Admin Info in Menu */}
-              <div className="flex items-center gap-3 p-4 mb-4 bg-gradient-to-r from-blue-50 to-purple-50 rounded-xl">
-                <div className="w-12 h-12 rounded-full bg-gradient-to-r from-blue-500 to-purple-500 flex items-center justify-center text-white font-bold text-lg">
-                  {userInitial}
-                </div>
-                <div>
-                  <p className="font-semibold text-gray-800">{userName}</p>
-                  <p className="text-xs text-gray-500">Admin</p>
-                </div>
-              </div>
-
-              {/* Navigation Links */}
-              <div className="space-y-1">
-                {menuItems.map((item) => {
-                  const isActive = location.pathname === item.path;
-                  const Icon = item.icon;
-                  return (
-                    <Link
-                      key={item.path}
-                      to={item.path}
-                      onClick={() => setIsMenuOpen(false)}
-                      className={`
-                        flex items-center gap-3 px-4 py-3 rounded-xl transition-all duration-200
-                        ${isActive
-                          ? 'bg-gradient-to-r from-blue-500 to-purple-500 text-white shadow-md'
-                          : 'text-gray-700 hover:bg-gray-100'
-                        }
-                      `}
-                    >
-                      <Icon size={20} />
-                      <span className="font-medium">{item.name}</span>
-                    </Link>
-                  );
-                })}
-              </div>
-            </div>
-          </div>
-        </>
+          <aside className="relative w-72 max-w-[80vw] h-full bg-white shadow-2xl rounded-r-3xl z-50 flex flex-col">
+            {renderSidebarContent()}
+          </aside>
+        </div>
       )}
 
-      {/* Main Content */}
-      <main className="pt-20">
-        <div className="px-4 sm:px-6 lg:px-8 py-6">
-          {children}
-        </div>
+      {/* ======================================================= */}
+      {/* 3. MAIN CONTENT CONTAINER                               */}
+      {/* ======================================================= */}
+      <main className="lg:ml-68 min-h-screen pt-20 lg:pt-8 p-4 sm:p-6 lg:p-10 pb-28 lg:pb-10 transition-all duration-300">
+        {children}
       </main>
 
-      <style jsx>{`
-        @keyframes slideIn {
-          from {
-            transform: translateX(-100%);
-          }
-          to {
-            transform: translateX(0);
-          }
-        }
-        .animate-slide-in {
-          animation: slideIn 0.3s ease-out;
-        }
-      `}</style>
+      {/* ======================================================= */}
+      {/* 4. MOBILE FLOATING BOTTOM DOCK                          */}
+      {/* ======================================================= */}
+      <nav className="lg:hidden fixed bottom-3 left-4 right-4 z-40 max-w-sm mx-auto">
+        <div className="bg-[#121624] border border-slate-700/60 rounded-3xl p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.35)] flex items-center justify-around">
+          {mobileBottomItems.map((item) => {
+            const active = item.path ? isActiveRoute(item.path) : false;
+            const Icon = item.icon;
+
+            if (item.isAction) {
+              return (
+                <button
+                  key="more-action"
+                  onClick={item.onClick}
+                  className="flex flex-col items-center justify-center px-4 py-1.5 text-slate-400 hover:text-white transition-all group"
+                  aria-label="More Options"
+                >
+                  <Icon size={20} className="text-slate-400 group-hover:text-slate-200" />
+                  <span className="text-[10px] font-bold text-slate-400 group-hover:text-slate-200 mt-0.5">
+                    {item.name}
+                  </span>
+                </button>
+              );
+            }
+
+            return (
+              <Link
+                key={item.path}
+                to={item.path}
+                className={`flex flex-col items-center justify-center transition-all duration-200 ${
+                  active
+                    ? 'bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl px-5 py-1.5 text-white shadow-lg shadow-blue-500/40 scale-105'
+                    : 'px-4 py-1.5 text-slate-400 hover:text-white group'
+                }`}
+              >
+                <Icon
+                  size={20}
+                  className={active ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'}
+                />
+                <span
+                  className={`text-[10px] mt-0.5 ${
+                    active ? 'font-black text-white' : 'font-bold text-slate-400 group-hover:text-slate-200'
+                  }`}
+                >
+                  {item.name}
+                </span>
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
     </div>
   );
 };

@@ -27,16 +27,16 @@ import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../contexts/AuthContext';
 
-const ProtectedRoute = ({ children }) => {
-  const { currentUser, loading } = useAuth();
+const ProtectedRoute = ({ children, allowedRoles }) => {
+  const { currentUser, role, isCoordinator, loading } = useAuth();
   
   // Show loading state while checking authentication
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-blue-900 to-purple-900 flex items-center justify-center">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-16 w-16 border-b-2 border-white mx-auto mb-4"></div>
-          <p className="text-white">Checking authentication...</p>
+      <div className="min-h-screen bg-gradient-to-br from-[#ebf3fe] via-[#f7faff] to-[#dce9fd] flex items-center justify-center">
+        <div className="text-center p-8 rounded-3xl bg-white/80 backdrop-blur-xl border border-white/90 shadow-xl">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-blue-600 mx-auto mb-4"></div>
+          <p className="text-blue-950 font-bold text-sm">Verifying authentication & role permissions...</p>
         </div>
       </div>
     );
@@ -46,8 +46,16 @@ const ProtectedRoute = ({ children }) => {
   if (!currentUser) {
     return <Navigate to="/admin-login" replace />;
   }
+
+  // Role-based route restriction
+  if (allowedRoles && !allowedRoles.includes(role)) {
+    if (isCoordinator) {
+      return <Navigate to="/admin/attendance" replace />;
+    }
+    return <Navigate to="/dashboard" replace />;
+  }
   
-  // If logged in, show the protected page
+  // If logged in and permitted, show the protected page
   return children;
 };
 

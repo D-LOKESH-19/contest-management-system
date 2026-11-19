@@ -1,6 +1,8 @@
 // src/firebase/realtime.service.js
-import { database } from './firebase.init';
+import { database, firebaseConfig } from './firebase.init';
 import { ref, set, get, push, update, remove, onValue, query, orderByChild } from 'firebase/database';
+import { initializeApp, getApps } from 'firebase/app';
+import { getAuth, createUserWithEmailAndPassword, signOut } from 'firebase/auth';
 
 // ============ EVENTS CRUD ============
 export const addEvent = async (eventData) => {
@@ -142,7 +144,7 @@ export const deleteTeam = async (teamId) => {
 };
 
 // ============ SCORES CRUD ============
-export const addOrUpdateScore = async (eventId, teamId, score) => {
+export const addOrUpdateScore = async (eventId, teamId, score, roundScores = null) => {
   try {
     const scoresRef = ref(database, 'scores');
     const snapshot = await get(scoresRef);
@@ -154,20 +156,26 @@ export const addOrUpdateScore = async (eventId, teamId, score) => {
         existingScoreId = child.key;
       }
     });
+
+    const numericScore = Number(score) || 0;
+    const payload = {
+      score: numericScore,
+      updatedAt: new Date().toISOString()
+    };
+    
+    if (roundScores !== null && typeof roundScores === 'object') {
+      payload.roundScores = roundScores;
+    }
     
     if (existingScoreId) {
       const scoreRef = ref(database, `scores/${existingScoreId}`);
-      await update(scoreRef, {
-        score: Number(score),
-        updatedAt: new Date().toISOString()
-      });
+      await update(scoreRef, payload);
     } else {
       const newScoreRef = push(scoresRef);
       await set(newScoreRef, {
         eventId,
         teamId,
-        score: Number(score),
-        updatedAt: new Date().toISOString()
+        ...payload
       });
     }
     return { success: true };
@@ -213,7 +221,8 @@ export const getLeaderboardData = (eventId, callback) => {
         const teamScore = scores.find(s => s.teamId === team.id);
         return {
           ...team,
-          score: teamScore ? teamScore.score : 0
+          score: teamScore ? (Number(teamScore.score) || 0) : 0,
+          roundScores: teamScore?.roundScores || {}
         };
       });
       
@@ -243,15 +252,352 @@ export const getTeamWithScore = async (teamId, eventId) => {
     const scoresRef = ref(database, 'scores');
     const scoresSnapshot = await get(scoresRef);
     let score = 0;
+    let roundScores = {};
     
     scoresSnapshot.forEach((child) => {
       const scoreData = child.val();
       if (scoreData.eventId === eventId && scoreData.teamId === teamId) {
-        score = scoreData.score;
+        score = Number(scoreData.score) || 0;
+        roundScores = scoreData.roundScores || {};
       }
     });
     
-    return { success: true, team: { ...team, score } };
+    return { success: true, team: { ...team, score, roundScores } };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+// ============ EVENT FEEDBACK CONFIG & RESPONSES ============
+
+// Save or update feedback configuration for an event
+export const saveFeedbackConfig = async (eventId, config) => {
+  try {
+    const configRef = ref(database, `feedback_configs/${eventId}`);
+    await set(configRef, {
+      ...config,
+      eventId,
+      updatedAt: new Date().toISOString()
+    });
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+// Get only the lightweight timestamp/version of feedback configuration
+export const getFeedbackConfigUpdatedAt = async (eventId) => {
+  try {
+    const updatedAtRef = ref(database, `feedback_configs/${eventId}/updatedAt`);
+    const snapshot = await get(updatedAtRef);
+    if (snapshot.exists()) {
+      return { success: true, updatedAt: snapshot.val() };
+    }
+    return { success: true, updatedAt: null };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+// Real-time listener for feedback config metadata (updatedAt)
+export const subscribeToFeedbackConfigMeta = (eventId, onMetaUpdate) => {
+  if (!eventId) return () => {};
+  try {
+    const updatedAtRef = ref(database, `feedback_configs/${eventId}/updatedAt`);
+    const unsubscribe = onValue(updatedAtRef, (snapshot) => {
+      onMetaUpdate(snapshot.val());
+    });
+    return unsubscribe;
+  } catch (error) {
+    console.error('Error subscribing to feedback config meta:', error);
+    return () => {};
+  }
+};
+
+// Get feedback configuration for an event
+export const getFeedbackConfig = async (eventId) => {
+  try {
+    const configRef = ref(database, `feedback_configs/${eventId}`);
+    const snapshot = await get(configRef);
+    if (snapshot.exists()) {
+      return { success: true, config: snapshot.val() };
+    }
+    return { success: true, config: null };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+// Toggle feedback open/closed status
+export const toggleFeedbackStatus = async (eventId, isOpen) => {
+  try {
+    const configRef = ref(database, `feedback_configs/${eventId}`);
+    await update(configRef, { isOpen, updatedAt: new Date().toISOString() });
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+// Submit student feedback response
+export const submitFeedbackResponse = async (eventId, responseData) => {
+  try {
+    const responsesRef = ref(database, `feedback_responses/${eventId}`);
+    const newResponseRef = push(responsesRef);
+    const dataToSave = {
+      ...responseData,
+      id: newResponseRef.key,
+      eventId,
+      submittedAt: new Date().toISOString()
+    };
+    await set(newResponseRef, dataToSave);
+    return { success: true, id: newResponseRef.key };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+// Get all feedback responses for an event
+export const getFeedbackResponses = async (eventId) => {
+  try {
+    const responsesRef = ref(database, `feedback_responses/${eventId}`);
+    const snapshot = await get(responsesRef);
+    const responses = [];
+    if (snapshot.exists()) {
+      snapshot.forEach((child) => {
+        responses.push({ id: child.key, ...child.val() });
+      });
+    }
+    return { success: true, responses };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+// Real-time listener for feedback responses
+export const listenFeedbackResponses = (eventId, callback) => {
+  const responsesRef = ref(database, `feedback_responses/${eventId}`);
+  return onValue(responsesRef, (snapshot) => {
+    const responses = [];
+    if (snapshot.exists()) {
+      snapshot.forEach((child) => {
+        responses.push({ id: child.key, ...child.val() });
+      });
+    }
+    callback(responses);
+  });
+};
+
+// Check if student already submitted (by USN)
+export const checkUSNSubmission = async (eventId, usn) => {
+  try {
+    const responsesRef = ref(database, `feedback_responses/${eventId}`);
+    const snapshot = await get(responsesRef);
+    if (!snapshot.exists()) return { submitted: false };
+    
+    let submitted = false;
+    const cleanUsn = (usn || '').trim().toLowerCase();
+    snapshot.forEach((child) => {
+      const resp = child.val();
+      if ((resp.usn || '').trim().toLowerCase() === cleanUsn) {
+        submitted = true;
+      }
+    });
+    return { submitted };
+  } catch (error) {
+    return { submitted: false, error: error.message };
+  }
+};
+
+// ============ ATTENDANCE CRUD ============
+
+// Save or update team attendance
+export const saveTeamAttendance = async (eventId, teamId, attendanceData) => {
+  try {
+    const attendanceRef = ref(database, `attendance/${eventId}/${teamId}`);
+    const dataToSave = {
+      ...attendanceData,
+      eventId,
+      teamId,
+      updatedAt: new Date().toISOString()
+    };
+    await update(attendanceRef, dataToSave);
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+// Get all attendance records for an event
+export const getEventAttendance = async (eventId) => {
+  try {
+    const attendanceRef = ref(database, `attendance/${eventId}`);
+    const snapshot = await get(attendanceRef);
+    if (snapshot.exists()) {
+      return { success: true, attendance: snapshot.val() };
+    }
+    return { success: true, attendance: {} };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+// Real-time listener for event attendance
+export const subscribeToEventAttendance = (eventId, callback) => {
+  if (!eventId) return () => {};
+  try {
+    const attendanceRef = ref(database, `attendance/${eventId}`);
+    return onValue(attendanceRef, (snapshot) => {
+      const data = snapshot.exists() ? snapshot.val() : {};
+      callback(data);
+    });
+  } catch (error) {
+    console.error('Error subscribing to attendance:', error);
+    return () => {};
+  }
+};
+
+// Update individual participant attendance
+export const saveParticipantAttendance = async (eventId, teamId, participantKey, isPresent, markedBy) => {
+  try {
+    const participantRef = ref(database, `attendance/${eventId}/${teamId}/participants/${participantKey}`);
+    await set(participantRef, {
+      present: isPresent,
+      markedAt: new Date().toISOString(),
+      markedBy: markedBy || 'Organizer'
+    });
+    // Also touch team's updatedAt
+    await update(ref(database, `attendance/${eventId}/${teamId}`), {
+      updatedAt: new Date().toISOString(),
+      markedBy: markedBy || 'Organizer'
+    });
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+// Mark all participants for a team
+export const markAllTeamParticipants = async (eventId, teamId, participantsObj, isPresent, markedBy) => {
+  try {
+    const participantsRef = ref(database, `attendance/${eventId}/${teamId}/participants`);
+    const now = new Date().toISOString();
+    const updatedParticipants = {};
+    Object.keys(participantsObj).forEach((nameKey) => {
+      updatedParticipants[nameKey] = {
+        name: participantsObj[nameKey].name || nameKey,
+        isLeader: !!participantsObj[nameKey].isLeader,
+        present: isPresent,
+        markedAt: now,
+        markedBy: markedBy || 'Organizer'
+      };
+    });
+    await set(participantsRef, updatedParticipants);
+    await update(ref(database, `attendance/${eventId}/${teamId}`), {
+      teamPresent: isPresent,
+      updatedAt: now,
+      markedBy: markedBy || 'Organizer'
+    });
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+// ============ COORDINATOR ACCOUNTS CRUD ============
+
+// Create a new coordinator account without logging out the current admin
+export const createCoordinatorAccount = async ({ email, password, name, adminEmail }) => {
+  try {
+    const apps = getApps();
+    const secondaryApp = apps.find(app => app.name === 'SecondaryAuth') || initializeApp(firebaseConfig, 'SecondaryAuth');
+    const secondaryAuth = getAuth(secondaryApp);
+
+    // Create Firebase Auth user in secondary app context
+    const userCredential = await createUserWithEmailAndPassword(secondaryAuth, email, password);
+    const user = userCredential.user;
+
+    // Sign out from the secondary app instance immediately so it doesn't hold auth state
+    await signOut(secondaryAuth);
+
+    // Store user profile in Realtime Database under `users/${uid}`
+    const userRef = ref(database, `users/${user.uid}`);
+    const userData = {
+      uid: user.uid,
+      email: email.trim().toLowerCase(),
+      name: name.trim(),
+      role: 'attendance_coordinator',
+      status: 'active',
+      defaultPassword: password,
+      createdAt: new Date().toISOString(),
+      createdBy: adminEmail || 'admin'
+    };
+    await set(userRef, userData);
+
+    return { success: true, user: userData };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+// Get all coordinators
+export const getAllCoordinators = async () => {
+  try {
+    const usersRef = ref(database, 'users');
+    const snapshot = await get(usersRef);
+    const coordinators = [];
+    if (snapshot.exists()) {
+      snapshot.forEach((child) => {
+        const val = child.val();
+        if (val.role === 'attendance_coordinator') {
+          coordinators.push({ uid: child.key, ...val });
+        }
+      });
+    }
+    return { success: true, coordinators };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+// Update coordinator status (active / suspended)
+export const updateCoordinatorStatus = async (uid, status) => {
+  try {
+    const userRef = ref(database, `users/${uid}`);
+    await update(userRef, { 
+      status, 
+      updatedAt: new Date().toISOString() 
+    });
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+// Delete coordinator record
+export const deleteCoordinatorAccount = async (uid) => {
+  try {
+    const userRef = ref(database, `users/${uid}`);
+    await remove(userRef);
+    return { success: true };
+  } catch (error) {
+    return { success: false, error: error.message };
+  }
+};
+
+// Get user profile (role, status, etc.)
+export const getUserProfile = async (uid) => {
+  try {
+    const userRef = ref(database, `users/${uid}`);
+    const snapshot = await get(userRef);
+    if (snapshot.exists()) {
+      return { success: true, profile: snapshot.val() };
+    }
+    // Default fallback: if no record exists, user is main admin
+    return { 
+      success: true, 
+      profile: { uid, role: 'admin', status: 'active' } 
+    };
   } catch (error) {
     return { success: false, error: error.message };
   }
