@@ -329,6 +329,15 @@ export const subscribeToFeedbackConfigMeta = (eventId, onMetaUpdate) => {
   }
 };
 
+// Live flag: true only while the admin has feedback enabled for this event
+export const listenFeedbackOpen = (eventId, callback) => {
+  return onValue(
+    ref(database, `feedback_configs/${eventId}/isOpen`),
+    (snapshot) => callback(snapshot.val() === true),
+    () => callback(false)
+  );
+};
+
 // Get feedback configuration for an event
 export const getFeedbackConfig = async (eventId) => {
   try {
