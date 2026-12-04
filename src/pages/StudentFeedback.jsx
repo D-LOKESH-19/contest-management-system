@@ -19,6 +19,8 @@ import {
   Sparkles, 
   CheckCircle2, 
   User, 
+  Users, 
+  Mail, 
   GraduationCap, 
   Building2, 
   Send, 
@@ -35,6 +37,7 @@ import {
 
 const DEFAULT_DEPARTMENTS = ['CSE', 'ISE', 'AIML', 'ECE', 'MECH', 'CIVIL', 'MBA', 'MCA'];
 const DEFAULT_SEMESTERS = ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6', 'Sem 7', 'Sem 8'];
+const DEFAULT_SECTIONS = ['A', 'B', 'C', 'D', 'E'];
 
 const DEFAULT_QUESTIONS = [
   { id: 'q_1', title: 'How would you rate the overall event organization and coordination?', type: 'rating', required: true },
@@ -60,13 +63,16 @@ const StudentFeedback = () => {
   const [isOpen, setIsOpen] = useState(true);
   const [departments, setDepartments] = useState(DEFAULT_DEPARTMENTS);
   const [semesters, setSemesters] = useState(DEFAULT_SEMESTERS);
+  const [sections, setSections] = useState(DEFAULT_SECTIONS);
   const [questions, setQuestions] = useState(DEFAULT_QUESTIONS);
 
   // Student inputs
   const [studentName, setStudentName] = useState('');
   const [usn, setUsn] = useState('');
+  const [email, setEmail] = useState('');
   const [selectedDepartment, setSelectedDepartment] = useState('');
   const [selectedSemester, setSelectedSemester] = useState('');
+  const [selectedSection, setSelectedSection] = useState('');
   const [answers, setAnswers] = useState({});
 
   useEffect(() => {
@@ -126,21 +132,26 @@ const StudentFeedback = () => {
       setIsOpen(true);
       setDepartments(DEFAULT_DEPARTMENTS);
       setSemesters(DEFAULT_SEMESTERS);
+      setSections(DEFAULT_SECTIONS);
       setQuestions(DEFAULT_QUESTIONS);
       setSelectedDepartment(prev => prev || DEFAULT_DEPARTMENTS[0]);
       setSelectedSemester(prev => prev || DEFAULT_SEMESTERS[0]);
+      setSelectedSection(prev => prev || DEFAULT_SECTIONS[0]);
       return;
     }
 
     setIsOpen(cfg.isOpen ?? true);
     const depts = cfg.departments?.length ? cfg.departments : DEFAULT_DEPARTMENTS;
     const sems = cfg.semesters?.length ? cfg.semesters : DEFAULT_SEMESTERS;
+    const secs = cfg.sections?.length ? cfg.sections : DEFAULT_SECTIONS;
     const qList = cfg.questions?.length ? cfg.questions : DEFAULT_QUESTIONS;
     setDepartments(depts);
     setSemesters(sems);
+    setSections(secs);
     setQuestions(qList);
     setSelectedDepartment(prev => depts.includes(prev) ? prev : (depts[0] || ''));
     setSelectedSemester(prev => sems.includes(prev) ? prev : (sems[0] || ''));
+    setSelectedSection(prev => secs.includes(prev) ? prev : (secs[0] || ''));
   };
 
   const loadEventConfig = async (eventId, force = false) => {
@@ -216,6 +227,11 @@ const StudentFeedback = () => {
       return;
     }
 
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+      toast.error('Please enter a valid email address');
+      return;
+    }
+
     if (!selectedDepartment) {
       toast.error('Please select your department');
       return;
@@ -223,6 +239,11 @@ const StudentFeedback = () => {
 
     if (!selectedSemester) {
       toast.error('Please select your semester');
+      return;
+    }
+
+    if (!selectedSection) {
+      toast.error('Please select your section');
       return;
     }
 
@@ -249,8 +270,10 @@ const StudentFeedback = () => {
     const responsePayload = {
       studentName: studentName.trim(),
       usn: usn.trim().toUpperCase(),
+      email: email.trim().toLowerCase(),
       department: selectedDepartment,
       semester: selectedSemester,
+      section: selectedSection,
       answers,
       submittedAt: new Date().toISOString()
     };
@@ -409,12 +432,20 @@ const StudentFeedback = () => {
                 <span className="font-mono font-bold text-blue-950">{usn.toUpperCase()}</span>
               </div>
               <div className="flex justify-between">
+                <span className="text-slate-500 font-medium">Email:</span>
+                <span className="font-bold text-blue-950 break-all">{email}</span>
+              </div>
+              <div className="flex justify-between">
                 <span className="text-slate-500 font-medium">Department:</span>
                 <span className="font-bold text-blue-950">{selectedDepartment}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500 font-medium">Semester:</span>
                 <span className="font-bold text-blue-950">{selectedSemester}</span>
+              </div>
+              <div className="flex justify-between">
+                <span className="text-slate-500 font-medium">Section:</span>
+                <span className="font-bold text-blue-950">{selectedSection}</span>
               </div>
               <div className="flex justify-between">
                 <span className="text-slate-500 font-medium">Timestamp:</span>
@@ -435,6 +466,7 @@ const StudentFeedback = () => {
                   setSubmitted(false);
                   setStudentName('');
                   setUsn('');
+                  setEmail('');
                   setAnswers({});
                 }}
                 className="px-6 py-3.5 rounded-2xl bg-white hover:bg-gray-50 text-slate-700 font-bold text-sm border border-gray-300 transition-all shadow-xs"
@@ -492,6 +524,21 @@ const StudentFeedback = () => {
                 </div>
               </div>
 
+              {/* Email */}
+              <div className="mb-5">
+                <label className="text-xs font-bold text-blue-950 uppercase tracking-wider block mb-1.5 flex items-center gap-1.5">
+                  <Mail size={13} className="text-blue-600" /> Email <span className="text-rose-500">*</span>
+                </label>
+                <input
+                  type="email"
+                  required
+                  placeholder="e.g. rahul.sharma@college.edu"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="w-full bg-white/90 backdrop-blur-md border border-blue-200/80 text-slate-800 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-inner focus:outline-none focus:border-blue-500 focus:bg-white transition placeholder-slate-400"
+                />
+              </div>
+
               {/* Department Selection (Single Select Chips) */}
               <div className="mb-5">
                 <label className="text-xs font-bold text-blue-950 uppercase tracking-wider block mb-2 flex items-center gap-1.5">
@@ -519,7 +566,7 @@ const StudentFeedback = () => {
               </div>
 
               {/* Semester Selection (Single Select Chips) */}
-              <div>
+              <div className="mb-5">
                 <label className="text-xs font-bold text-blue-950 uppercase tracking-wider block mb-2 flex items-center gap-1.5">
                   <GraduationCap size={13} className="text-indigo-600" /> Current Semester (Choose One) <span className="text-rose-500">*</span>
                 </label>
@@ -538,6 +585,32 @@ const StudentFeedback = () => {
                         }`}
                       >
                         {sem}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Section Selection (Single Select Chips) */}
+              <div>
+                <label className="text-xs font-bold text-blue-950 uppercase tracking-wider block mb-2 flex items-center gap-1.5">
+                  <Users size={13} className="text-emerald-600" /> Section (Choose One) <span className="text-rose-500">*</span>
+                </label>
+                <div className="flex flex-wrap gap-2">
+                  {sections.map((section) => {
+                    const isSelected = selectedSection === section;
+                    return (
+                      <button
+                        key={section}
+                        type="button"
+                        onClick={() => setSelectedSection(section)}
+                        className={`px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-all ${
+                          isSelected
+                            ? 'bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-500/25 scale-105 border border-emerald-400'
+                            : 'bg-white/80 text-blue-950 hover:bg-white border border-blue-200/80 shadow-2xs'
+                        }`}
+                      >
+                        {section}
                       </button>
                     );
                   })}

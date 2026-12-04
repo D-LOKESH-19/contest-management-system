@@ -18,6 +18,7 @@ import {
   X,
   Sparkles
 } from 'lucide-react';
+import { normalizeRoundLink } from '../utils/eventStatus';
 
 const Events = () => {
   const [events, setEvents] = useState([]);
@@ -30,10 +31,13 @@ const Events = () => {
     description: '',
     date: '',
     time: '',
+    endTime: '',
     venue: '',
     prizePool: '',
     roundCount: 3,
-    rounds: ['Round 1', 'Round 2', 'Round 3']
+    rounds: ['Round 1', 'Round 2', 'Round 3'],
+    roundLinks: ['', '', ''],
+    status: 'auto'
   });
 
   // Modal State for deleting events
@@ -75,7 +79,8 @@ const Events = () => {
     setFormData({
       ...formData,
       roundCount: num,
-      rounds: newRounds
+      rounds: newRounds,
+      roundLinks: newRounds.map((_, i) => formData.roundLinks[i] || '')
     });
   };
 
@@ -85,6 +90,12 @@ const Events = () => {
     setFormData({ ...formData, rounds: updated });
   };
 
+  const handleRoundLinkChange = (index, value) => {
+    const updated = formData.rounds.map((_, i) => formData.roundLinks[i] || '');
+    updated[index] = value;
+    setFormData({ ...formData, roundLinks: updated });
+  };
+
   const handleAddRound = () => {
     if (formData.rounds.length >= 10) return;
     const nextIndex = formData.rounds.length + 1;
@@ -92,7 +103,8 @@ const Events = () => {
     setFormData({
       ...formData,
       roundCount: updated.length,
-      rounds: updated
+      rounds: updated,
+      roundLinks: updated.map((_, i) => formData.roundLinks[i] || '')
     });
   };
 
@@ -102,7 +114,8 @@ const Events = () => {
     setFormData({
       ...formData,
       roundCount: updated.length,
-      rounds: updated
+      rounds: updated,
+      roundLinks: formData.rounds.map((_, i) => formData.roundLinks[i] || '').filter((_, i) => i !== index)
     });
   };
 
@@ -112,10 +125,13 @@ const Events = () => {
       description: '',
       date: '',
       time: '',
+      endTime: '',
       venue: '',
       prizePool: '',
       roundCount: 3,
-      rounds: ['Round 1', 'Round 2', 'Round 3']
+      rounds: ['Round 1', 'Round 2', 'Round 3'],
+      roundLinks: ['', '', ''],
+      status: 'auto'
     });
     setEditingEvent(null);
     setShowForm(false);
@@ -123,12 +139,23 @@ const Events = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (formData.endTime && formData.endTime <= formData.time) {
+      toast.error('End time must be after the start time');
+      return;
+    }
+    const cleanLinks = formData.rounds.map((_, i) => normalizeRoundLink(formData.roundLinks[i]));
+    const badIndex = cleanLinks.indexOf(null);
+    if (badIndex !== -1) {
+      toast.error(`Round ${badIndex + 1} link is not a valid web address`);
+      return;
+    }
     setIsSubmitting(true);
     const cleanRounds = formData.rounds.map((r, i) => (r && r.trim()) ? r.trim() : `Round ${i + 1}`);
     const eventPayload = {
       ...formData,
       roundCount: cleanRounds.length,
-      rounds: cleanRounds
+      rounds: cleanRounds,
+      roundLinks: cleanLinks
     };
 
     let result;
@@ -162,10 +189,13 @@ const Events = () => {
       description: event.description || '',
       date: event.date || '',
       time: event.time || '',
+      endTime: event.endTime || '',
       venue: event.venue || '',
       prizePool: event.prizePool || '',
       roundCount: loadedRounds.length,
-      rounds: loadedRounds
+      rounds: loadedRounds,
+      roundLinks: loadedRounds.map((_, i) => event.roundLinks?.[i] || ''),
+      status: event.status || 'auto'
     });
     setShowForm(true);
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -220,10 +250,13 @@ const Events = () => {
                 description: '',
                 date: '',
                 time: '',
+                endTime: '',
                 venue: '',
                 prizePool: '',
                 roundCount: 3,
-                rounds: ['Round 1', 'Round 2', 'Round 3']
+                rounds: ['Round 1', 'Round 2', 'Round 3'],
+                roundLinks: ['', '', ''],
+                status: 'auto'
               });
               setShowForm(true);
             }
@@ -294,7 +327,7 @@ const Events = () => {
 
               {/* Time */}
               <div>
-                <label className="block text-sm font-semibold text-gray-700 mb-2">Time *</label>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Start Time *</label>
                 <input
                   type="time"
                   required
@@ -302,6 +335,18 @@ const Events = () => {
                   onChange={(e) => setFormData({ ...formData, time: e.target.value })}
                   className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                 />
+              </div>
+
+              {/* End Time */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">End Time</label>
+                <input
+                  type="time"
+                  value={formData.endTime}
+                  onChange={(e) => setFormData({ ...formData, endTime: e.target.value })}
+                  className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                />
+                <p className="text-xs text-gray-500 mt-1">The event shows as Completed after this time.</p>
               </div>
 
               {/* Prize Pool */}
@@ -314,6 +359,21 @@ const Events = () => {
                   onChange={(e) => setFormData({ ...formData, prizePool: e.target.value })}
                   className="w-full border border-gray-300 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
                 />
+              </div>
+
+              {/* Status */}
+              <div>
+                <label className="block text-sm font-semibold text-gray-700 mb-2">Event Status</label>
+                <select
+                  value={formData.status}
+                  onChange={(e) => setFormData({ ...formData, status: e.target.value })}
+                  className="w-full border border-gray-300 rounded-xl px-4 py-3 bg-white focus:outline-none focus:ring-2 focus:ring-blue-500 transition"
+                >
+                  <option value="auto">Automatic (from date & time)</option>
+                  <option value="upcoming">Upcoming</option>
+                  <option value="ongoing">Ongoing</option>
+                  <option value="completed">Completed</option>
+                </select>
               </div>
 
               {/* Number of Rounds */}
@@ -399,6 +459,15 @@ const Events = () => {
                       value={roundName}
                       onChange={(e) => handleRoundNameChange(index, e.target.value)}
                       className="border border-gray-200 rounded-lg px-3 py-2 text-sm font-medium text-gray-800 focus:outline-none focus:border-blue-500 transition"
+                    />
+                    <input
+                      type="text"
+                      inputMode="url"
+                      placeholder="Portal link (e.g. HackerRank URL)"
+                      aria-label={`Round ${index + 1} portal link`}
+                      value={formData.roundLinks[index] || ''}
+                      onChange={(e) => handleRoundLinkChange(index, e.target.value)}
+                      className="border border-gray-200 rounded-lg px-3 py-2 text-xs text-gray-700 focus:outline-none focus:border-blue-500 transition"
                     />
                   </div>
                 ))}

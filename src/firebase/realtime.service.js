@@ -34,6 +34,21 @@ export const getAllEvents = async () => {
   }
 };
 
+// Live subscription to all events. Returns an unsubscribe function.
+export const listenEvents = (callback, onError) => {
+  return onValue(
+    ref(database, 'events'),
+    (snapshot) => {
+      const events = [];
+      snapshot.forEach((child) => {
+        events.push({ id: child.key, ...child.val() });
+      });
+      callback(events);
+    },
+    onError
+  );
+};
+
 export const updateEvent = async (eventId, updatedData) => {
   try {
     const eventRef = ref(database, `events/${eventId}`);
