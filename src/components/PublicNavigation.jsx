@@ -11,7 +11,8 @@ import {
   Sparkles,
   Zap,
   ClipboardCheck,
-  LayoutDashboard
+  LayoutDashboard,
+  CalendarDays
 } from 'lucide-react';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -27,6 +28,12 @@ export const PublicNavigation = () => {
       mobileLabel: 'Leaderboard',
       icon: Trophy,
       badge: 'Live'
+    },
+    {
+      path: '/fest-events',
+      label: 'Events',
+      mobileLabel: 'Events',
+      icon: CalendarDays
     },
     {
       path: '/feedback',

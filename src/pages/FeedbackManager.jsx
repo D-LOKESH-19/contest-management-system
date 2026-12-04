@@ -27,6 +27,7 @@ import {
   ArrowDown,
   Building2,
   GraduationCap,
+  Users,
   Calendar,
   AlertCircle,
   ExternalLink,
@@ -36,6 +37,7 @@ import {
 
 const DEFAULT_DEPARTMENTS = ['CSE', 'ISE', 'AIML', 'ECE', 'MECH', 'CIVIL', 'MBA', 'MCA'];
 const DEFAULT_SEMESTERS = ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6', 'Sem 7', 'Sem 8'];
+const DEFAULT_SECTIONS = ['A', 'B', 'C', 'D', 'E'];
 
 const RECOMMENDED_QUESTIONS = [
   { id: 'q_1', title: 'How would you rate the overall event organization and coordination?', type: 'rating', required: true },
@@ -59,6 +61,8 @@ const FeedbackManager = () => {
   const [newDeptInput, setNewDeptInput] = useState('');
   const [semesters, setSemesters] = useState(DEFAULT_SEMESTERS);
   const [newSemInput, setNewSemInput] = useState('');
+  const [sections, setSections] = useState(DEFAULT_SECTIONS);
+  const [newSectionInput, setNewSectionInput] = useState('');
   const [questions, setQuestions] = useState(RECOMMENDED_QUESTIONS);
 
   // New question form state
@@ -102,11 +106,13 @@ const FeedbackManager = () => {
       setIsOpen(cfg.isOpen ?? true);
       setDepartments(cfg.departments?.length ? cfg.departments : DEFAULT_DEPARTMENTS);
       setSemesters(cfg.semesters?.length ? cfg.semesters : DEFAULT_SEMESTERS);
+      setSections(cfg.sections?.length ? cfg.sections : DEFAULT_SECTIONS);
       setQuestions(cfg.questions?.length ? cfg.questions : RECOMMENDED_QUESTIONS);
     } else {
       setIsOpen(true);
       setDepartments(DEFAULT_DEPARTMENTS);
       setSemesters(DEFAULT_SEMESTERS);
+      setSections(DEFAULT_SECTIONS);
       setQuestions(RECOMMENDED_QUESTIONS);
     }
     setLoading(false);
@@ -163,6 +169,27 @@ const FeedbackManager = () => {
       return;
     }
     setSemesters(semesters.filter(s => s !== semToRemove));
+  };
+
+  // Section handling
+  const handleAddSection = (e) => {
+    e.preventDefault();
+    const trimmed = newSectionInput.trim().toUpperCase();
+    if (!trimmed) return;
+    if (sections.includes(trimmed)) {
+      toast.error('Section already added');
+      return;
+    }
+    setSections([...sections, trimmed]);
+    setNewSectionInput('');
+  };
+
+  const handleRemoveSection = (sectionToRemove) => {
+    if (sections.length <= 1) {
+      toast.error('At least one section must be configured');
+      return;
+    }
+    setSections(sections.filter(s => s !== sectionToRemove));
   };
 
   // Questions handling
@@ -233,6 +260,7 @@ const FeedbackManager = () => {
       isOpen,
       departments,
       semesters,
+      sections,
       questions
     };
 
@@ -264,7 +292,7 @@ const FeedbackManager = () => {
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
           <div>
             <h1 className="text-4xl font-bold text-gray-800 mb-2">Feedback Setup</h1>
-            <p className="text-gray-600">Configure questions, eligible departments, semesters and toggle live feedback collection</p>
+            <p className="text-gray-600">Configure questions, eligible departments, semesters, sections and toggle live feedback collection</p>
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
@@ -390,8 +418,8 @@ const FeedbackManager = () => {
           </div>
         </div>
 
-        {/* Department & Semester Settings (Light Theme) */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-8">
+        {/* Department, Semester & Section Settings (Light Theme) */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
           {/* Eligible Departments */}
           <div className="bg-white rounded-2xl shadow-md border border-gray-100 p-6">
             <div className="flex items-center gap-2.5 mb-2">
@@ -429,7 +457,7 @@ const FeedbackManager = () => {
                 placeholder="e.g. CYBER_SEC, ROBOTICS"
                 value={newDeptInput}
                 onChange={(e) => setNewDeptInput(e.target.value)}
-                className="flex-1 bg-white border border-gray-300 rounded-xl px-3.5 py-2 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                className="flex-1 min-w-0 bg-white border border-gray-300 rounded-xl px-3.5 py-2 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-blue-500"
               />
               <button
                 type="submit"
@@ -477,13 +505,61 @@ const FeedbackManager = () => {
                 placeholder="e.g. Sem 9, Research"
                 value={newSemInput}
                 onChange={(e) => setNewSemInput(e.target.value)}
-                className="flex-1 bg-white border border-gray-300 rounded-xl px-3.5 py-2 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                className="flex-1 min-w-0 bg-white border border-gray-300 rounded-xl px-3.5 py-2 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-purple-500"
               />
               <button
                 type="submit"
                 className="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-700 text-white text-xs font-bold transition shadow-xs"
               >
                 + Add Sem
+              </button>
+            </form>
+          </div>
+
+          {/* Eligible Sections */}
+          <div className="bg-white rounded-2xl shadow-md border border-gray-100 p-6">
+            <div className="flex items-center gap-2.5 mb-2">
+              <div className="p-2 bg-emerald-50 text-emerald-600 rounded-xl">
+                <Users size={20} />
+              </div>
+              <h3 className="font-bold text-gray-800 text-base">Eligible Sections</h3>
+            </div>
+            <p className="text-xs text-gray-500 mb-4">
+              Students will choose their section from this configured list.
+            </p>
+
+            <div className="flex flex-wrap gap-2 mb-4 max-h-36 overflow-y-auto pr-1">
+              {sections.map((section) => (
+                <span
+                  key={section}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs font-bold shadow-xs"
+                >
+                  {section}
+                  <button
+                    type="button"
+                    onClick={() => handleRemoveSection(section)}
+                    className="text-emerald-500 hover:text-rose-600 transition-colors ml-1 font-extrabold text-sm"
+                    title="Remove"
+                  >
+                    ×
+                  </button>
+                </span>
+              ))}
+            </div>
+
+            <form onSubmit={handleAddSection} className="flex gap-2">
+              <input
+                type="text"
+                placeholder="e.g. F, G"
+                value={newSectionInput}
+                onChange={(e) => setNewSectionInput(e.target.value)}
+                className="flex-1 min-w-0 bg-white border border-gray-300 rounded-xl px-3.5 py-2 text-xs text-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+              />
+              <button
+                type="submit"
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition shadow-xs"
+              >
+                + Add Section
               </button>
             </form>
           </div>

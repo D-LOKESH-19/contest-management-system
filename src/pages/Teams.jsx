@@ -5,13 +5,14 @@ import AdminLayout from '../components/AdminLayout';
 import ConfirmModal from '../components/ConfirmModal';
 import { TeamCardSkeleton } from '../components/Skeletons';
 import { getAllEvents, getTeamsByEvent, addTeam, updateTeam, deleteTeam } from '../firebase/realtime.service';
-import { Users, Calendar, MapPin, Plus, Edit2, Trash2, Save, UserPlus, UserMinus, X } from 'lucide-react';
+import { Users, Calendar, MapPin, Plus, Edit2, Trash2, Save, UserPlus, UserMinus, X, Search } from 'lucide-react';
 
 const Teams = () => {
   const [events, setEvents] = useState([]);
   const [selectedEvent, setSelectedEvent] = useState('');
   const [teams, setTeams] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [searchTerm, setSearchTerm] = useState('');
   const [showForm, setShowForm] = useState(false);
   const [editingTeam, setEditingTeam] = useState(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -154,6 +155,13 @@ const Teams = () => {
 
   const selectedEventData = events.find(e => e.id === selectedEvent);
 
+  // Match on team name, leader or any member
+  const searchQuery = searchTerm.trim().toLowerCase();
+  const filteredTeams = teams.filter((team) =>
+    [team.teamName, team.teamLeader, ...(team.members || [])]
+      .some((value) => String(value || '').toLowerCase().includes(searchQuery))
+  );
+
   return (
     <AdminLayout>
       <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
@@ -182,7 +190,10 @@ const Teams = () => {
         </div>
         <select
           value={selectedEvent}
-          onChange={(e) => setSelectedEvent(e.target.value)}
+          onChange={(e) => {
+            setSelectedEvent(e.target.value);
+            setSearchTerm('');
+          }}
           className="w-full md:w-96 border-2 border-gray-200 rounded-xl px-4 py-3 text-gray-800 font-medium focus:outline-none focus:border-blue-500 transition"
         >
           {events.map((event) => (
@@ -292,6 +303,38 @@ const Teams = () => {
         </div>
       )}
 
+      {/* Search Bar */}
+      {teams.length > 0 && (
+        <div className="mb-6">
+          <div className="relative w-full md:w-96">
+            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" />
+            <input
+              type="text"
+              placeholder="Search team, leader or member..."
+              aria-label="Search teams"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="w-full bg-white border border-gray-300 rounded-xl pl-11 pr-11 py-3 text-gray-800 shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500"
+            />
+            {searchTerm && (
+              <button
+                type="button"
+                onClick={() => setSearchTerm('')}
+                className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 hover:text-gray-700"
+                aria-label="Clear search"
+              >
+                <X size={18} />
+              </button>
+            )}
+          </div>
+          {searchQuery && (
+            <p className="text-xs text-gray-500 mt-2">
+              Showing {filteredTeams.length} of {teams.length} teams
+            </p>
+          )}
+        </div>
+      )}
+
       {/* Teams Grid: Skeleton UI or Cards */}
       {loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -299,9 +342,9 @@ const Teams = () => {
             <TeamCardSkeleton key={i} />
           ))}
         </div>
-      ) : teams.length > 0 ? (
+      ) : filteredTeams.length > 0 ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {teams.map((team) => (
+          {filteredTeams.map((team) => (
             <div key={team.id} className="bg-white rounded-2xl shadow-md overflow-hidden hover:shadow-xl transition-all duration-300 border border-gray-100">
               <div className="bg-gradient-to-r from-purple-500 to-indigo-600 p-4 text-white">
                 <h3 className="text-xl font-bold">{team.teamName}</h3>
@@ -352,6 +395,12 @@ const Teams = () => {
               </div>
             </div>
           ))}
+        </div>
+      ) : teams.length > 0 ? (
+        <div className="text-center py-16 bg-white rounded-2xl shadow-md border border-gray-100">
+          <Search size={48} className="text-gray-300 mx-auto mb-4" />
+          <h3 className="text-lg font-bold text-gray-700 mb-1">No teams match your search</h3>
+          <p className="text-gray-500 text-sm">Try a different team, leader or member name.</p>
         </div>
       ) : (
         <div className="text-center py-16 bg-white rounded-2xl shadow-md border border-gray-100">

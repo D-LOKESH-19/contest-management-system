@@ -17,6 +17,7 @@ import Attendance from './pages/Attendance';
 import CoordinatorManager from './pages/CoordinatorManager';
 import CoordinatorLogin from './pages/CoordinatorLogin';
 import About from './pages/About';
+import PublicEvents from './pages/PublicEvents';
 
 function App() {
   return (
@@ -55,6 +56,7 @@ function App() {
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<Leaderboard />} />
+          <Route path="/fest-events" element={<PublicEvents />} />
           <Route path="/feedback" element={<StudentFeedback />} />
           <Route path="/about" element={<About />} />
           <Route path="/admin-login" element={<AdminLogin />} />

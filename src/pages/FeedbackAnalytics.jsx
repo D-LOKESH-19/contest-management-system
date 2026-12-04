@@ -52,6 +52,7 @@ const FeedbackAnalytics = () => {
   // Filters
   const [selectedDeptFilter, setSelectedDeptFilter] = useState('ALL');
   const [selectedSemFilter, setSelectedSemFilter] = useState('ALL');
+  const [selectedSectionFilter, setSelectedSectionFilter] = useState('ALL');
   const [textSearch, setTextSearch] = useState('');
 
   useEffect(() => {
@@ -103,6 +104,7 @@ const FeedbackAnalytics = () => {
     setSearchParams({ event: newId });
     setSelectedDeptFilter('ALL');
     setSelectedSemFilter('ALL');
+    setSelectedSectionFilter('ALL');
   };
 
   // Filtered responses based on department and semester
@@ -110,9 +112,10 @@ const FeedbackAnalytics = () => {
     return responses.filter(r => {
       const matchDept = selectedDeptFilter === 'ALL' || r.department === selectedDeptFilter;
       const matchSem = selectedSemFilter === 'ALL' || r.semester === selectedSemFilter;
-      return matchDept && matchSem;
+      const matchSection = selectedSectionFilter === 'ALL' || r.section === selectedSectionFilter;
+      return matchDept && matchSem && matchSection;
     });
-  }, [responses, selectedDeptFilter, selectedSemFilter]);
+  }, [responses, selectedDeptFilter, selectedSemFilter, selectedSectionFilter]);
 
   // Extract questions
   const questions = config?.questions || [];
@@ -199,7 +202,7 @@ const FeedbackAnalytics = () => {
       return;
     }
 
-    const headers = ['Student Name', 'USN', 'Department', 'Semester', 'Submitted At'];
+    const headers = ['Student Name', 'USN', 'Email', 'Department', 'Semester', 'Section', 'Submitted At'];
     questions.forEach(q => {
       headers.push(`"${q.title.replace(/"/g, '""')}"`);
     });
@@ -208,8 +211,10 @@ const FeedbackAnalytics = () => {
       const row = [
         `"${(r.studentName || '').replace(/"/g, '""')}"`,
         `"${(r.usn || '').replace(/"/g, '""')}"`,
+        `"${(r.email || '').replace(/"/g, '""')}"`,
         `"${r.department || ''}"`,
         `"${r.semester || ''}"`,
+        `"${(r.section || '').replace(/"/g, '""')}"`,
         `"${new Date(r.submittedAt).toLocaleString()}"`
       ];
       questions.forEach(q => {
@@ -233,6 +238,8 @@ const FeedbackAnalytics = () => {
   const currentEvent = events.find(e => e.id === selectedEventId);
   const availableDepts = config?.departments || ['CSE', 'ISE', 'AIML', 'ECE'];
   const availableSems = config?.semesters || ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4'];
+
+  const availableSections = config?.sections || ['A', 'B', 'C', 'D', 'E'];
 
   return (
     <AdminLayout>
@@ -313,11 +320,26 @@ const FeedbackAnalytics = () => {
               </select>
             </div>
 
-            {(selectedDeptFilter !== 'ALL' || selectedSemFilter !== 'ALL') && (
+            <div className="flex items-center gap-2">
+              <Users size={15} className="text-gray-500" />
+              <select
+                value={selectedSectionFilter}
+                onChange={(e) => setSelectedSectionFilter(e.target.value)}
+                className="bg-gray-50 border border-gray-300 text-gray-800 rounded-xl px-3 py-1.5 text-xs font-semibold focus:outline-none focus:ring-2 focus:ring-blue-500"
+              >
+                <option value="ALL">All Sections</option>
+                {availableSections.map(s => (
+                  <option key={s} value={s}>{s}</option>
+                ))}
+              </select>
+            </div>
+
+            {(selectedDeptFilter !== 'ALL' || selectedSemFilter !== 'ALL' || selectedSectionFilter !== 'ALL') && (
               <button
                 onClick={() => {
                   setSelectedDeptFilter('ALL');
                   setSelectedSemFilter('ALL');
+                  setSelectedSectionFilter('ALL');
                 }}
                 className="text-xs text-blue-600 hover:text-blue-800 underline font-semibold ml-2"
               >
@@ -588,6 +610,8 @@ const FeedbackAnalytics = () => {
                   usn: r.usn,
                   department: r.department,
                   semester: r.semester,
+                  section: r.section,
+                  email: r.email,
                   date: r.submittedAt,
                   text: r.answers ? r.answers[tq.id] : ''
                 }))
@@ -598,7 +622,8 @@ const FeedbackAnalytics = () => {
                   return (
                     c.text.toLowerCase().includes(query) ||
                     (c.usn && c.usn.toLowerCase().includes(query)) ||
-                    (c.name && c.name.toLowerCase().includes(query))
+                    (c.name && c.name.toLowerCase().includes(query)) ||
+                    (c.email && c.email.toLowerCase().includes(query))
                   );
                 });
 
@@ -628,6 +653,7 @@ const FeedbackAnalytics = () => {
                             <div className="flex items-center gap-2">
                               <span className="font-bold text-gray-800">{comment.name}</span>
                               <span className="font-mono text-gray-500">({comment.usn})</span>
+                              {comment.email && <span className="text-gray-500 break-all">{comment.email}</span>}
                             </div>
                             <div className="flex items-center gap-1.5">
                               <span className="px-2 py-0.5 rounded-md bg-blue-50 text-blue-700 border border-blue-200 font-semibold">
@@ -636,6 +662,11 @@ const FeedbackAnalytics = () => {
                               <span className="px-2 py-0.5 rounded-md bg-purple-50 text-purple-700 border border-purple-200 font-semibold">
                                 {comment.semester}
                               </span>
+                              {comment.section && (
+                                <span className="px-2 py-0.5 rounded-md bg-emerald-50 text-emerald-700 border border-emerald-200 font-semibold">
+                                  Sec {comment.section}
+                                </span>
+                              )}
                             </div>
                           </div>
                         </div>
