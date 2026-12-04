@@ -190,7 +190,7 @@ export const PublicNavigation = () => {
       {/* 2. MOBILE BOTTOM NAVIGATION BAR (Visible on mobile/tablets) */}
       {/* ======================================================== */}
       <nav className="lg:hidden fixed bottom-3 left-4 right-4 z-50 max-w-sm mx-auto">
-        <div className="bg-[#121624] border border-slate-700/60 rounded-3xl p-1.5 shadow-[0_12px_36px_rgba(0,0,0,0.35)] flex items-center justify-around">
+        <div className="bg-white/85 backdrop-blur-2xl border border-blue-100/80 rounded-3xl p-1.5 shadow-[0_12px_36px_rgba(37,99,235,0.15)] flex items-center justify-around">
           {navItems.map((item) => {
             const active = isActive(item.path);
             const Icon = item.icon;
@@ -202,7 +202,7 @@ export const PublicNavigation = () => {
                 className={`relative flex flex-col items-center justify-center transition-all duration-200 ${
                   active
                     ? 'bg-gradient-to-r from-blue-600 to-indigo-600 rounded-2xl px-4 py-1.5 text-white shadow-lg shadow-blue-500/40 scale-105'
-                    : 'px-3 py-1.5 text-slate-400 hover:text-white group'
+                    : 'px-3 py-1.5 text-slate-500 hover:text-blue-600 group'
                 }`}
                 title={item.label}
                 aria-label={item.label}
@@ -210,7 +210,7 @@ export const PublicNavigation = () => {
                 <div className="relative">
                   <Icon
                     size={20}
-                    className={active ? 'text-white' : 'text-slate-400 group-hover:text-slate-200'}
+                    className={active ? 'text-white' : 'text-slate-500 group-hover:text-blue-600'}
                   />
                   {item.badge && !active && (
                     <span className="absolute -top-1 -right-1.5 w-1.5 h-1.5 rounded-full bg-blue-500" />
@@ -219,7 +219,7 @@ export const PublicNavigation = () => {
 
                 <span
                   className={`text-[10px] mt-0.5 tracking-tight ${
-                    active ? 'font-black text-white' : 'font-bold text-slate-400 group-hover:text-slate-200'
+                    active ? 'font-black text-white' : 'font-bold text-slate-500 group-hover:text-blue-600'
                   }`}
                 >
                   {item.mobileLabel}
