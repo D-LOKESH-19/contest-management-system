@@ -1,1 +1,10 @@
 @import "tailwindcss";
+
+/* Old browsers (smart TVs, display boards) drop gradients written "in oklab",
+   which left white text on a white background. Give them a plain gradient. */
+@supports not (background-image: linear-gradient(in oklab, red, blue)) {
+  .bg-gradient-to-r { --tw-gradient-position: to right; }
+  .bg-gradient-to-b { --tw-gradient-position: to bottom; }
+  .bg-gradient-to-br { --tw-gradient-position: to bottom right; }
+  .bg-gradient-to-tr { --tw-gradient-position: to top right; }
+}
