@@ -501,7 +501,7 @@ const StudentFeedback = () => {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. Rahul Sharma"
+                    placeholder="e.g. Innovix"
                     value={studentName}
                     onChange={(e) => setStudentName(e.target.value)}
                     className="w-full bg-white/90 backdrop-blur-md border border-blue-200/80 text-slate-800 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-inner focus:outline-none focus:border-blue-500 focus:bg-white transition placeholder-slate-400"
@@ -516,7 +516,7 @@ const StudentFeedback = () => {
                   <input
                     type="text"
                     required
-                    placeholder="e.g. 1MS21CS042"
+                    placeholder="e.g. 1EP24CS033"
                     value={usn}
                     onChange={(e) => setUsn(e.target.value.toUpperCase())}
                     className="w-full bg-white/90 backdrop-blur-md border border-blue-200/80 text-slate-800 font-mono font-bold rounded-xl px-4 py-2.5 text-sm shadow-inner focus:outline-none focus:border-blue-500 focus:bg-white transition placeholder-slate-400 uppercase"
@@ -532,7 +532,7 @@ const StudentFeedback = () => {
                 <input
                   type="email"
                   required
-                  placeholder="e.g. rahul.sharma@college.edu"
+                  placeholder="e.g. innovixdal@gmail.com"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   className="w-full bg-white/90 backdrop-blur-md border border-blue-200/80 text-slate-800 rounded-xl px-4 py-2.5 text-sm font-semibold shadow-inner focus:outline-none focus:border-blue-500 focus:bg-white transition placeholder-slate-400"
