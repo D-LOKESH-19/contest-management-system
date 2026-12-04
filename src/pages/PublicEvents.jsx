@@ -12,7 +12,7 @@ import {
   CalendarDays
 } from 'lucide-react';
 import PublicNavigation from '../components/PublicNavigation';
-import { listenEvents } from '../firebase/realtime.service';
+import { listenEvents, listenFeedbackOpen } from '../firebase/realtime.service';
 import { getEventStatus, getEventRounds, normalizeRoundLink } from '../utils/eventStatus';
 
 const STATUS_STYLES = {
@@ -23,6 +23,24 @@ const STATUS_STYLES = {
 
 const FILTERS = ['all', 'ongoing', 'upcoming', 'completed'];
 const STATUS_ORDER = { ongoing: 0, upcoming: 1, completed: 2 };
+
+// Appears and disappears as the admin turns feedback on or off
+const FeedbackButton = ({ eventId }) => {
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => listenFeedbackOpen(eventId, setEnabled), [eventId]);
+
+  if (!enabled) return null;
+
+  return (
+    <Link
+      to={`/feedback?event=${eventId}`}
+      className="mt-3 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 text-xs font-extrabold hover:bg-blue-100 transition"
+    >
+      <MessageSquarePlus size={14} /> Give Feedback
+    </Link>
+  );
+};
 
 const PublicEvents = () => {
   const [events, setEvents] = useState([]);
@@ -172,14 +190,7 @@ const PublicEvents = () => {
                     })}
                   </div>
 
-                  {event.liveStatus === 'completed' && (
-                    <Link
-                      to={`/feedback?event=${event.id}`}
-                      className="mt-3 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-blue-50 border border-blue-200 text-blue-700 text-xs font-extrabold hover:bg-blue-100 transition"
-                    >
-                      <MessageSquarePlus size={14} /> Give Feedback
-                    </Link>
-                  )}
+                  <FeedbackButton eventId={event.id} />
                 </article>
               );
             })}
